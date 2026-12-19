@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+    <defs>
+        <path id="text-path-top" d="M 65,250 A 185,185 0 0,1 435,250" />
+        <path id="text-path-bottom" d="M 435,250 A 185,185 0 0,1 65,250" />
+        <linearGradient id="grad_13" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#064e3b" />
+            <stop offset="100%" stop-color="#0f172a" />
+        </linearGradient>
+    </defs>
+    
+    <!-- Background -->
+    <rect width="500" height="500" rx="40" fill="url(#grad_13)" />
+    
+    <!-- Outer borders -->
+    <polygon points="250,20 470,147 470,403 250,480 30,403 30,147" stroke="#064e3b" stroke-width="8" fill="none" stroke-linejoin="round" /><polygon points="250,34 456,155 456,395 250,463 44,395 44,155" stroke="#34d399" stroke-width="3" fill="none" stroke-linejoin="round" />
+    
+    <!-- Circular Texts -->
+    <text font-family="Outfit" font-size="22" font-weight="800" fill="#34d399" letter-spacing="4">
+        <textPath href="#text-path-top" startOffset="50%" text-anchor="middle">AL-AWAL SCHOOL</textPath>
+    </text>
+    
+    <text font-family="Outfit" font-size="14" font-weight="600" fill="#34d399" letter-spacing="3" opacity="0.9">
+        <textPath href="#text-path-bottom" startOffset="50%" text-anchor="middle">LIFE AND SCIENCE</textPath>
+    </text>
+    
+    <!-- Est. Year -->
+    <text x="250" y="405" font-family="Outfit" font-size="14" font-weight="700" fill="#34d399" text-anchor="middle" letter-spacing="2">
+        EST. 2026
+    </text>
+    
+    <!-- Center Icon -->
+    <g transform="translate(250, 240) scale(1) translate(-250, -240)">
+        
+        <path d="M 210,180 C 230,190 230,220 250,235 C 270,250 270,280 290,290" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round" />
+        <path d="M 290,180 C 270,190 270,220 250,235 C 230,250 230,280 210,290" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round" opacity="0.6" />
+        <circle cx="210" cy="180" r="6" fill="#34d399" />
+        <circle cx="290" cy="180" r="6" fill="#34d399" />
+        <circle cx="210" cy="290" r="6" fill="#34d399" />
+        <circle cx="290" cy="290" r="6" fill="#34d399" />
+    
+    </g>
+</svg>

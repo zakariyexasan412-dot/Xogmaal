@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+    <defs>
+        <path id="text-path-top" d="M 65,250 A 185,185 0 0,1 435,250" />
+        <path id="text-path-bottom" d="M 435,250 A 185,185 0 0,1 65,250" />
+        <linearGradient id="grad_15" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1d4ed8" />
+            <stop offset="100%" stop-color="#0f172a" />
+        </linearGradient>
+    </defs>
+    
+    <!-- Background -->
+    <rect width="500" height="500" rx="40" fill="url(#grad_15)" />
+    
+    <!-- Outer borders -->
+    <path d="M 250,22 C 350,80 380,240 380,250 C 380,260 350,420 250,478 C 150,420 120,260 120,250 C 120,240 150,80 250,22 Z" stroke="#1d4ed8" stroke-width="8" fill="none" /><path d="M 250,38 C 330,90 358,240 358,250 C 358,260 330,410 250,462 C 170,410 142,260 142,250 C 142,240 170,90 250,38 Z" stroke="#ffffff" stroke-width="3" fill="none" />
+    
+    <!-- Circular Texts -->
+    <text font-family="Outfit" font-size="22" font-weight="800" fill="#ffffff" letter-spacing="4">
+        <textPath href="#text-path-top" startOffset="50%" text-anchor="middle">AL-AWAL SCHOOL</textPath>
+    </text>
+    
+    <text font-family="Outfit" font-size="14" font-weight="600" fill="#ffffff" letter-spacing="3" opacity="0.9">
+        <textPath href="#text-path-bottom" startOffset="50%" text-anchor="middle">ILAAH SHI IYO DAQAN</textPath>
+    </text>
+    
+    <!-- Est. Year -->
+    <text x="250" y="405" font-family="Outfit" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="2">
+        EST. 2026
+    </text>
+    
+    <!-- Center Icon -->
+    <g transform="translate(250, 240) scale(1) translate(-250, -240)">
+        
+        <path d="M 215,245 C 205,235 200,215 210,195 C 220,185 240,180 255,190 C 265,185 275,190 280,200 C 290,195 300,205 295,215 C 305,225 295,245 285,245 C 285,255 275,270 250,270 C 225,270 215,255 215,245 Z" fill="#ffffff" />
+        <path d="M 230,225 C 235,215 245,215 250,225 C 255,215 265,215 270,225" fill="none" stroke="white" stroke-width="3" />
+    
+    </g>
+</svg>

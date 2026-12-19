@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+    <defs>
+        <path id="text-path-top" d="M 65,250 A 185,185 0 0,1 435,250" />
+        <path id="text-path-bottom" d="M 435,250 A 185,185 0 0,1 65,250" />
+        <linearGradient id="grad_6" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0369a1" />
+            <stop offset="100%" stop-color="#0f172a" />
+        </linearGradient>
+    </defs>
+    
+    <!-- Background -->
+    <rect width="500" height="500" rx="40" fill="url(#grad_6)" />
+    
+    <!-- Outer borders -->
+    <circle cx="250" cy="250" r="230" stroke="#0369a1" stroke-width="8" fill="none" /><circle cx="250" cy="250" r="218" stroke="#e2e8f0" stroke-width="2" fill="none" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(0, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(10, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(20, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(30, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(40, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(50, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(60, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(70, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(80, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(90, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(100, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(110, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(120, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(130, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(140, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(150, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(160, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(170, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(180, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(190, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(200, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(210, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(220, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(230, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(240, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(250, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(260, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(270, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(280, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(290, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(300, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(310, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(320, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(330, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(340, 250, 250)" /><line x1="250" y1="20" x2="250" y2="32" stroke="#0369a1" stroke-width="3" transform="rotate(350, 250, 250)" />
+    
+    <!-- Circular Texts -->
+    <text font-family="Outfit" font-size="22" font-weight="800" fill="#e2e8f0" letter-spacing="4">
+        <textPath href="#text-path-top" startOffset="50%" text-anchor="middle">AL-AWAL SCHOOL</textPath>
+    </text>
+    
+    <text font-family="Outfit" font-size="14" font-weight="600" fill="#e2e8f0" letter-spacing="3" opacity="0.9">
+        <textPath href="#text-path-bottom" startOffset="50%" text-anchor="middle">GLOBAL CITIZENS</textPath>
+    </text>
+    
+    <!-- Est. Year -->
+    <text x="250" y="405" font-family="Outfit" font-size="14" font-weight="700" fill="#e2e8f0" text-anchor="middle" letter-spacing="2">
+        EST. 2026
+    </text>
+    
+    <!-- Center Icon -->
+    <g transform="translate(250, 240) scale(1) translate(-250, -240)">
+        
+        <circle cx="250" cy="235" r="60" fill="none" stroke="#e2e8f0" stroke-width="6" />
+        <line x1="190" y1="235" x2="310" y2="235" stroke="#e2e8f0" stroke-width="5" />
+        <path d="M 195,215 C 220,225 280,225 305,215" fill="none" stroke="#e2e8f0" stroke-width="4" />
+        <path d="M 195,255 C 220,245 280,245 305,255" fill="none" stroke="#e2e8f0" stroke-width="4" />
+        <path d="M 250,175 C 225,200 225,270 250,295" fill="none" stroke="#e2e8f0" stroke-width="4" />
+        <path d="M 250,175 C 275,200 275,270 250,295" fill="none" stroke="#e2e8f0" stroke-width="4" />
+        <line x1="250" y1="175" x2="250" y2="295" stroke="#e2e8f0" stroke-width="4" />
+    
+    </g>
+</svg>

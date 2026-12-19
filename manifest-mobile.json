@@ -1,0 +1,44 @@
+{
+    "id": "/mobile_portal.html",
+    "name": "Xogmaal Mobile Portal",
+    "short_name": "Xogmaal",
+    "description": "Mobile Portal for Xogmaal School Management System",
+    "start_url": "/mobile_portal.html?source=pwa",
+    "scope": "/",
+    "display": "standalone",
+    "display_override": ["standalone", "minimal-ui"],
+    "orientation": "portrait-primary",
+    "background_color": "#0f172a",
+    "theme_color": "#5b4bff",
+    "prefer_related_applications": false,
+    "categories": ["education", "productivity"],
+    "launch_handler": {
+        "client_mode": "focus-existing"
+    },
+    "icons": [
+        {
+            "src": "/assets/icons/icon-192x192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/assets/icons/icon-192x192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "/assets/icons/icon-512x512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/assets/icons/icon-512x512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

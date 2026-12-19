@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: zaakir-system-server
+    env: node
+    buildCommand: npm install
+    startCommand: node server.js
+    plan: free
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        fromService:
+          name: zaakir-system-server
+          type: web
+          property: port

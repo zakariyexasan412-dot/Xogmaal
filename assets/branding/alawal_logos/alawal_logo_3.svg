@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+    <defs>
+        <path id="text-path-top" d="M 65,250 A 185,185 0 0,1 435,250" />
+        <path id="text-path-bottom" d="M 435,250 A 185,185 0 0,1 65,250" />
+        <linearGradient id="grad_2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#5c0620" />
+            <stop offset="100%" stop-color="#0f172a" />
+        </linearGradient>
+    </defs>
+    
+    <!-- Background -->
+    <rect width="500" height="500" rx="40" fill="url(#grad_2)" />
+    
+    <!-- Outer borders -->
+    <path d="M 250,55 L 390,95 L 390,240 C 390,320 325,370 250,400 C 175,370 110,320 110,240 L 110,95 Z" stroke="#5c0620" stroke-width="8" fill="none" /><path d="M 250,65 L 375,103 L 375,235 C 375,308 316,354 250,383 C 184,354 125,308 125,235 L 125,103 Z" stroke="#fbbf24" stroke-width="3" fill="none" /><path d="M 90,160 C 70,280 150,440 250,450" fill="none" stroke="#5c0620" stroke-width="6" stroke-linecap="round"/><path d="M 410,160 C 430,280 350,440 250,450" fill="none" stroke="#5c0620" stroke-width="6" stroke-linecap="round"/>
+    
+    <!-- Circular Texts -->
+    <text font-family="Cinzel" font-size="22" font-weight="800" fill="#fbbf24" letter-spacing="4">
+        <textPath href="#text-path-top" startOffset="50%" text-anchor="middle">AL-AWAL SCHOOL</textPath>
+    </text>
+    
+    <text font-family="Cinzel" font-size="14" font-weight="600" fill="#fbbf24" letter-spacing="3" opacity="0.9">
+        <textPath href="#text-path-bottom" startOffset="50%" text-anchor="middle">LEADING THE FUTURE</textPath>
+    </text>
+    
+    <!-- Est. Year -->
+    <text x="250" y="405" font-family="Cinzel" font-size="14" font-weight="700" fill="#fbbf24" text-anchor="middle" letter-spacing="2">
+        EST. 2026
+    </text>
+    
+    <!-- Center Icon -->
+    <g transform="translate(250, 240) scale(1) translate(-250, -240)">
+        
+        <path d="M 170,270 L 185,210 L 220,240 L 250,180 L 280,240 L 315,210 L 330,270 Z" fill="#fbbf24" stroke="#fbbf24" stroke-width="4" stroke-linejoin="round" />
+        <rect x="165" y="270" width="170" height="12" fill="#fbbf24" rx="4" />
+        <circle cx="165" cy="276" r="4" fill="white" />
+        <circle cx="335" cy="276" r="4" fill="white" />
+        <circle cx="185" cy="205" r="6" fill="#fbbf24" />
+        <circle cx="250" cy="174" r="7" fill="#fbbf24" />
+        <circle cx="315" cy="205" r="6" fill="#fbbf24" />
+    
+    </g>
+</svg>

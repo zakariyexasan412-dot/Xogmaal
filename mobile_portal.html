@@ -1,0 +1,3615 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Xogmaal Portal | School Dashboard & Mobile App</title>
+
+  <meta name="description" content="Xogmaal Mobile Portal — Nidaamka Maamulka Dugsiga, Macallimiinta, Ardayda, iyo Waalidka.">
+  <meta name="theme-color" content="#4F46E5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Xogmaal Portal">
+
+  <link rel="manifest" href="/manifest-mobile.json">
+  <script>
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      navigator.serviceWorker.register('/sw.js').catch(function () {});
+    }
+  </script>
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192x192.png">
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192x192.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Outfit:wght@600;700;800;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --primary: #5B4BFF;
+      --primary-dark: #4c3ce6;
+      --accent: #7C3AED;
+      --crimson: #be123c;
+      --crimson-hover: #9f1239;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --bg-page: #F8FAFC;
+      --bg-sidebar: #0f172a;
+      --bg-card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    /* ── SHELL LAYOUT (Sidebar on desktop, Mobile Top/Bottom bar on phone) ── */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 235px;
+      background: var(--bg-sidebar);
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 14px;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 300;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 14px;
+    }
+
+    .sidebar-brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: white;
+    }
+
+    .sidebar-brand-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .sidebar-brand-sub {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .sidebar-nav {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-decoration: none;
+    }
+
+    .sidebar-item:hover {
+      background: rgba(255,255,255,0.07);
+      color: #ffffff;
+    }
+
+    .sidebar-item.active {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(79,70,229,0.35);
+    }
+
+    .sidebar-footer {
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .btn-sidebar-logout {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Mobile top bar */
+    .mobile-topbar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 250;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.05);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .main-workspace {
+      flex: 1;
+      margin-left: 235px;
+      padding: 22px 26px 40px;
+      max-width: 1400px;
+    }
+
+    /* Bottom nav only on mobile */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      padding: 8px 0;
+      z-index: 260;
+      box-shadow: 0 -4px 12px rgba(15,23,42,0.06);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 20%;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    /* Mobile slide-out drawer matching desktop sidebar */
+    .mobile-drawer-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      z-index: 400;
+    }
+
+    .mobile-drawer-overlay.active {
+      display: block;
+    }
+
+    .mobile-drawer {
+      width: 255px;
+      height: 100%;
+      background: var(--bg-sidebar);
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 14px;
+      box-shadow: 10px 0 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .portal-tab-bar {
+      display: flex;
+      border-bottom: 2px solid #e2e8f0;
+      background: #f8fafc;
+      flex-wrap: wrap;
+      border-radius: 12px 12px 0 0;
+      overflow: hidden;
+    }
+
+    .portal-tab-btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 13px 14px;
+      background: #f8fafc;
+      border: none;
+      border-bottom: 3px solid transparent;
+      font-weight: 700;
+      color: #64748b;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.15s;
+    }
+
+    .portal-tab-btn.active {
+      background: #ffffff;
+      border-bottom-color: #4f46e5;
+      color: #4f46e5;
+      font-weight: 800;
+    }
+
+    .calendar-months-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+
+    .cal-month-card {
+      border-radius: 12px;
+      padding: 14px;
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+    }
+
+    @media (max-width: 860px) {
+      .sidebar { display: none !important; }
+      .mobile-topbar { display: flex !important; }
+      .main-workspace { margin-left: 0; padding: 14px 12px 84px; }
+      .bottom-nav { display: flex !important; justify-content: space-around; }
+      .hero-banner { padding: 20px !important; }
+      .hero-banner h1 { font-size: 1.35rem !important; }
+      .hero-avatar { width: 64px !important; height: 64px !important; font-size: 1.5rem !important; }
+      .stats-grid-3 { grid-template-columns: 1fr !important; gap: 12px !important; }
+      .dashboard-2col { grid-template-columns: 1fr !important; }
+      .teach-att-row-1, .teach-att-row-2 { grid-template-columns: 1fr !important; }
+      .bottom-2col { grid-template-columns: 1fr !important; }
+    }
+
+    /* ── LOGIN SCREEN (Light Clean Theme) ── */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 50%, #f3e8ff 100%);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: 0 20px 45px rgba(79, 70, 229, 0.12);
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .login-header img {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      object-fit: contain;
+      border: 1px solid var(--border);
+      padding: 4px;
+      background: white;
+      margin-bottom: 10px;
+    }
+
+    .login-header h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .login-header p {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .role-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      padding-bottom: 4px;
+      margin-bottom: 16px;
+    }
+
+    .role-pill {
+      padding: 7px 12px;
+      border-radius: 20px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #475569;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .role-pill.active {
+      background: linear-gradient(135deg, #5B4BFF, #7C3AED);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(91, 75, 255, 0.25);
+    }
+
+    .form-group { margin-bottom: 14px; }
+
+    .form-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      color: #0f172a;
+      font-size: 0.9rem;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      border: none;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-secondary-outline {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    /* ── IMAGE 1 DASHBOARD CARDS & COMPONENTS ── */
+    .hero-banner {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      border-radius: 20px;
+      padding: 28px 32px;
+      color: white;
+      margin-bottom: 22px;
+      box-shadow: 0 12px 30px rgba(79, 70, 229, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-banner::after {
+      content: '';
+      position: absolute;
+      right: -45px;
+      top: -45px;
+      width: 180px;
+      height: 180px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 50%;
+      border: 18px solid rgba(255,255,255,0.05);
+      pointer-events: none;
+    }
+
+    .hero-banner h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2rem;
+      font-weight: 900;
+      margin: 0;
+    }
+
+    .hero-sub {
+      font-size: 0.98rem;
+      opacity: 0.92;
+      margin-top: 6px;
+      font-weight: 500;
+    }
+
+    .hero-date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(5px);
+      padding: 7px 16px;
+      border-radius: 50px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-top: 12px;
+    }
+
+    .hero-avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #4f46e5;
+      font-size: 2.2rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 4px solid rgba(255,255,255,0.35);
+      flex-shrink: 0;
+      overflow: hidden;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .stats-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .grad-card {
+      border-radius: 16px;
+      padding: 18px 22px;
+      color: white;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+    }
+
+    .grad-green { background: linear-gradient(135deg, #10b981, #047857); }
+    .grad-amber { background: linear-gradient(135deg, #f59e0b, #b45309); }
+    .grad-purple { background: linear-gradient(135deg, #8b5cf6, #5b21b6); }
+    .grad-blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+
+    .grad-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.9;
+    }
+
+    .grad-val {
+      font-size: 1.55rem;
+      font-weight: 900;
+      margin-top: 6px;
+    }
+
+    .dashboard-2col {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 22px;
+      margin-bottom: 22px;
+      align-items: start;
+    }
+
+    .bottom-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    /* Teach Attendance Quick Entry Card (Image 1 center card) */
+    .teach-att-card {
+      border: 1.5px solid #fecdd3;
+    }
+
+    .teach-att-header {
+      background: #fff1f2;
+      padding: 16px 22px;
+      border-bottom: 1px solid #fecdd3;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .teach-att-title {
+      margin: 0;
+      color: #be123c;
+      font-weight: 800;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .teach-att-badge {
+      background: #ffe4e6;
+      color: #be123c;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    .teach-att-body { padding: 20px 22px; }
+
+    .teach-att-row-1 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .teach-att-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .teach-att-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+
+    .teach-att-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #0f172a;
+      outline: none;
+    }
+
+    .teach-att-input:focus {
+      border-color: var(--crimson);
+    }
+
+    .teach-att-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #be123c 0%, #9f1239 100%);
+      color: #ffffff;
+      border: none;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 16px rgba(190, 18, 60, 0.25);
+    }
+
+    /* White Side Cards */
+    .side-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #f1f5f9;
+      padding: 8px 0;
+      font-size: 0.86rem;
+    }
+
+    .info-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .info-key { color: #64748b; font-weight: 500; }
+    .info-val { font-weight: 700; color: #0f172a; }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .badge-success { background: #dcfce7; color: #166534; }
+    .badge-warning { background: #fef3c7; color: #92400e; }
+    .badge-danger  { background: #fee2e2; color: #991b1b; }
+    .badge-info    { background: #e0e7ff; color: #3730a3; }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+
+    .list-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.88rem;
+      flex-shrink: 0;
+    }
+
+    .list-info { flex: 1; min-width: 0; }
+    .list-name { font-weight: 700; font-size: 0.88rem; color: #0f172a; }
+    .list-sub  { font-size: 0.76rem; color: #64748b; }
+
+    .tag-pill {
+      padding: 7px 14px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Data table inside white card */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: 10px 12px;
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 800;
+      border-bottom: 1.5px solid #e2e8f0;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+
+    .data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #1e293b;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 480px;
+      padding: 22px;
+      box-shadow: 0 25px 50px rgba(15,23,42,0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title { font-weight: 800; font-size: 1.05rem; color: #0f172a; }
+
+    /* Toast */
+    #toast-container {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 1000;
+      max-width: 380px;
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 12px 24px rgba(15,23,42,0.2);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast-container"></div>
+
+  <!-- ══════════════════════════════════════════════════
+       1. LOGIN SCREEN
+  ══════════════════════════════════════════════════ -->
+  <div id="login-screen" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-header">
+        <img id="login-brand-logo" src="./assets/branding/xogmaal_logo.png" alt="Xogmaal Logo" onerror="this.src='./assets/icon-512.png';">
+        <h2 id="login-school-heading">Mobile Portal Login</h2>
+        <p>Iskuul walba wuxuu ku soo galaa Aqoonsiga Dugsiga &amp; Password-kiisa</p>
+      </div>
+
+      <div class="role-pills" id="role-selector">
+        <div class="role-pill active" data-role="Admin" onclick="selectRole('Admin')"><i class="fas fa-user-shield"></i> Admin</div>
+        <div class="role-pill" data-role="Teacher" onclick="selectRole('Teacher')"><i class="fas fa-chalkboard-teacher"></i> Macallin</div>
+        <div class="role-pill" data-role="Student" onclick="selectRole('Student')"><i class="fas fa-user-graduate"></i> Arday</div>
+        <div class="role-pill" data-role="Parent" onclick="selectRole('Parent')"><i class="fas fa-users"></i> Waalid</div>
+        <div class="role-pill" data-role="SystemStaff" onclick="selectRole('SystemStaff')"><i class="fas fa-user-tie"></i> Staff HQ</div>
+      </div>
+
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div id="school-select-group">
+          <div class="form-group">
+            <label class="form-label">Dooro Dugsiga (Select School)</label>
+            <select id="login-school-select" class="form-input" onchange="onSchoolSelectChange(this.value)">
+              <option value="">-- Soo dejinayaa dugsiyada... --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">School ID / Code</label>
+            <input type="text" id="login-school-id" class="form-input" value="" placeholder="Gali School Code e.g. SCH-NP69LG" oninput="onSchoolIdInput(this.value)" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" id="username-label">Username / Email / Phone</label>
+          <input type="text" id="login-username" class="form-input" placeholder="Gali username-kaaga" required autocomplete="username">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password-ka Dugsiga / Akoonka</label>
+          <div style="position:relative;">
+            <input type="password" id="login-password" class="form-input" value="" placeholder="Gali password-kaaga" required autocomplete="current-password" style="padding-right:42px;">
+            <button type="button" onclick="toggleLoginPass()" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; color:#64748b; cursor:pointer;">
+              <i id="login-pass-eye" class="fas fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="login-submit-btn">
+          <i class="fas fa-sign-in-alt"></i> <span>Gal Portal-ka Dugsiga</span>
+        </button>
+      </form>
+
+      <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border); text-align:center;">
+        <button type="button" class="xg-install-trigger" onclick="if(window.installXogmaalApp){window.installXogmaalApp();}" style="width:100%; margin-bottom:10px; padding:11px 14px; border-radius:12px; border:1.5px solid #5b4bff; background:#eef2ff; color:#4338ca; font-weight:700; font-size:0.86rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+          <i class="fas fa-download"></i> <span class="xg-install-label">Install Mobile App</span>
+        </button>
+        <div id="conn-status-pill" style="font-size:0.75rem; font-weight:700; color:#475569; margin-bottom:6px;">
+          <i class="fas fa-circle-notch fa-spin" style="color:#4f46e5;"></i> Xiriirka Server-ka waa la hubinayaa...
+        </div>
+        <p style="font-size:0.75rem; color:#64748b; line-height:1.4;">
+          Dugsigaaga xogtiisu waxay si toos ah ugu xiran tahay nidaamka weyn.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       2. MAIN CONNECTED APPLICATION SHELL (Image 1 Style)
+  ══════════════════════════════════════════════════ -->
+  <div id="main-app" class="app-shell hidden">
+
+    <!-- Dark Sidebar (Desktop, exact Image 1 left nav) -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img id="sb-brand-logo" src="./assets/branding/xogmaal_logo.png" alt="Logo" onerror="this.src='./assets/icon-512.png';">
+        <div>
+          <div class="sidebar-brand-title" id="sb-school-name">Xogmaal School</div>
+          <div class="sidebar-brand-sub" id="sb-role-badge">Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav" id="sidebar-nav-list">
+        <li class="sidebar-item active" data-nav="home" onclick="switchNav('home')"><i class="fas fa-home"></i> <span>Dashboard</span></li>
+        <li class="sidebar-item" data-nav="students" id="sb-nav-students" onclick="switchNav('students')" style="color:#93c5fd;"><i class="fas fa-user-graduate" style="color:#60a5fa;"></i> <span>👨‍🎓 Students</span></li>
+        <li class="sidebar-item" data-nav="timetable" onclick="switchNav('timetable')"><i class="fas fa-clock"></i> <span id="sb-nav-tt-label">My Timetable</span></li>
+        <li class="sidebar-item" data-nav="results" onclick="switchNav('results')"><i class="fas fa-certificate"></i> <span id="sb-nav-acad-label">Results Entry</span></li>
+        <li class="sidebar-item" data-nav="calendar" onclick="switchNav('calendar')"><i class="fas fa-calendar-alt"></i> <span>Jadwalka Sanadka</span></li>
+        <li class="sidebar-item" data-nav="announcements" onclick="switchNav('announcements')"><i class="fas fa-bullhorn"></i> <span>Ogeysiisyada</span></li>
+        <li class="sidebar-item" data-nav="attendance" id="sb-nav-att" onclick="switchNav('attendance')"><i class="fas fa-calendar-check"></i> <span id="sb-nav-att-label">Xaadirinta &amp; Buugga</span></li>
+        <li class="sidebar-item" data-nav="profile" onclick="switchNav('profile')"><i class="fas fa-user-cog"></i> <span>Profile &amp; Xiriirka</span></li>
+        <li class="sidebar-item" onclick="openMainWebSystem()" style="color:#facc15;"><i class="fas fa-desktop"></i> <span>System-ka Weyn</span></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn-sidebar-logout" onclick="logout()">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Mobile Slide-Out Sidebar Drawer -->
+    <div class="mobile-drawer-overlay" id="mobile-drawer-overlay" onclick="if(event.target===this) toggleMobileDrawer(false)">
+      <aside class="mobile-drawer">
+        <div class="sidebar-brand" style="justify-content:space-between;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <img id="drawer-brand-logo" src="./assets/branding/xogmaal_logo.png" alt="Logo" onerror="this.src='./assets/icon-512.png';">
+            <div>
+              <div class="sidebar-brand-title" id="drawer-school-name">Xogmaal School</div>
+              <div class="sidebar-brand-sub" id="drawer-role-badge">Portal</div>
+            </div>
+          </div>
+          <button type="button" class="btn-icon" style="background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.12); color:white;" onclick="toggleMobileDrawer(false)">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <ul class="sidebar-nav" id="drawer-nav-list">
+          <li class="sidebar-item active" data-nav="home" onclick="switchNav('home')"><i class="fas fa-home"></i> <span>Dashboard</span></li>
+          <li class="sidebar-item" data-nav="students" id="dr-nav-students" onclick="switchNav('students')" style="color:#93c5fd;"><i class="fas fa-user-graduate" style="color:#60a5fa;"></i> <span>👨‍🎓 Students</span></li>
+          <li class="sidebar-item" data-nav="timetable" onclick="switchNav('timetable')"><i class="fas fa-clock"></i> <span id="dr-nav-tt-label">My Timetable</span></li>
+          <li class="sidebar-item" data-nav="results" onclick="switchNav('results')"><i class="fas fa-certificate"></i> <span id="dr-nav-acad-label">Results Entry</span></li>
+          <li class="sidebar-item" data-nav="calendar" onclick="switchNav('calendar')"><i class="fas fa-calendar-alt"></i> <span>Jadwalka Sanadka</span></li>
+          <li class="sidebar-item" data-nav="announcements" onclick="switchNav('announcements')"><i class="fas fa-bullhorn"></i> <span>Ogeysiisyada</span></li>
+          <li class="sidebar-item" data-nav="attendance" id="dr-nav-att" onclick="switchNav('attendance')"><i class="fas fa-calendar-check"></i> <span id="dr-nav-att-label">Xaadirinta &amp; Buugga</span></li>
+          <li class="sidebar-item" data-nav="profile" onclick="switchNav('profile')"><i class="fas fa-user-cog"></i> <span>Profile &amp; Xiriirka</span></li>
+          <li class="sidebar-item" onclick="openMainWebSystem()" style="color:#facc15;"><i class="fas fa-desktop"></i> <span>System-ka Weyn</span></li>
+        </ul>
+        <div class="sidebar-footer">
+          <button type="button" class="btn-sidebar-logout" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Mobile Sticky Header -->
+    <header class="mobile-topbar">
+      <div class="brand-group">
+        <button type="button" class="btn-icon" title="Menu" onclick="toggleMobileDrawer(true)" style="margin-right:2px;"><i class="fas fa-bars"></i></button>
+        <img id="header-brand-logo" src="./assets/branding/xogmaal_logo.png" alt="Logo" class="brand-logo" onerror="this.src='./assets/icon-512.png';">
+        <div>
+          <div style="font-weight:800; font-size:0.95rem; color:#0f172a;" id="app-header-title">Xogmaal Portal</div>
+          <div style="font-size:0.72rem; color:#64748b;" id="user-role-badge">Mobile Portal</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-icon" title="Refresh" onclick="refreshCurrentDashboard()"><i class="fas fa-sync-alt"></i></button>
+        <button class="btn-icon" title="Logout" onclick="logout()"><i class="fas fa-sign-out-alt" style="color:#dc2626;"></i></button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-workspace">
+
+      <!-- ── 1. TEACHER DASHBOARD VIEW (Image 1 Exact Design) ── -->
+      <div id="teacher-view" class="view-panel hidden">
+
+        <!-- Hero Welcome Banner -->
+        <div class="hero-banner">
+          <div style="position:relative; z-index:2;">
+            <h1 id="t-welcome-title">Ku soo dhawaaw, Macallin!</h1>
+            <div class="hero-sub" id="t-hero-sub">teacher | ID: -</div>
+            <div class="hero-date-pill">
+              <i class="fas fa-calendar-day"></i> <span id="t-hero-date">Today</span>
+            </div>
+          </div>
+          <div class="hero-avatar" id="t-hero-avatar">M</div>
+        </div>
+
+        <!-- 3 Gradient Stat Cards -->
+        <div class="stats-grid-3">
+          <div class="grad-card grad-green">
+            <div class="grad-label">Xaadirintaada</div>
+            <div style="display:flex; align-items:center; gap:12px; margin-top:6px;">
+              <div class="grad-val" style="margin:0;" id="t-att-pct">0%</div>
+              <div style="flex:1; height:6px; background:rgba(255,255,255,0.25); border-radius:4px; overflow:hidden;">
+                <div id="t-att-bar" style="width:0%; height:100%; background:#d1fae5;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="grad-card grad-amber" style="cursor:pointer;" onclick="switchNav('timetable')">
+            <div class="grad-label">Xiisadaha Maanta</div>
+            <div class="grad-val" id="t-today-periods">0</div>
+          </div>
+          <div class="grad-card grad-purple">
+            <div class="grad-label">Experience</div>
+            <div class="grad-val" id="t-exp-years">0 <span style="font-size:0.85rem; font-weight:600;">Years</span></div>
+          </div>
+        </div>
+
+        <!-- Main 2-Column Workspace (Attendance Quick Entry + Right Info Cards) -->
+        <div class="dashboard-2col">
+          <!-- Left: Attendance & Daily Book Card -->
+          <div class="card teach-att-card" id="t-quick-entry-card">
+            <div class="teach-att-header">
+              <h3 class="teach-att-title">
+                <i class="far fa-edit" style="font-size:1.25rem;"></i>
+                Xaadirinta &amp; Buugga Maalinlaha ah
+              </h3>
+              <span class="teach-att-badge">Today's Quick Entry</span>
+            </div>
+            <div class="teach-att-body">
+              <div class="teach-att-row-1">
+                <div>
+                  <label class="teach-att-label">Fasalka (Class)</label>
+                  <select id="teach-att-class" class="teach-att-input" onchange="onTeacherClassSelectChange()">
+                    <option value="">Dooro Fasal...</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="teach-att-label">Maadada (Subject)</label>
+                  <select id="teach-att-subject" class="teach-att-input">
+                    <option value="">Dooro Maaddo...</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="teach-att-label">Xiisadda (Period)</label>
+                  <select id="teach-att-period" class="teach-att-input" style="font-weight:700;">
+                    <optgroup label="☀️ GALINKA HORE (SUBAX)">
+                      <option value="07:30 - 08:15">☀️ Xiisadda 1aad [07:30 - 08:15 AM]</option>
+                      <option value="08:15 - 09:00">☀️ Xiisadda 2aad [08:15 - 09:00 AM]</option>
+                      <option value="09:00 - 09:45">☀️ Xiisadda 3aad [09:00 - 09:45 AM]</option>
+                      <option value="10:15 - 11:00">☀️ Xiisadda 4aad [10:15 - 11:00 AM]</option>
+                      <option value="11:00 - 11:45">☀️ Xiisadda 5aad [11:00 - 11:45 AM]</option>
+                      <option value="11:45 - 12:30">☀️ Xiisadda 6aad [11:45 - 12:30 PM]</option>
+                    </optgroup>
+                    <optgroup label="🌙 GALINKA DAMBE (GALAB)">
+                      <option value="01:00 - 01:40">🌙 Xiisadda 1aad [01:00 - 01:40 PM]</option>
+                      <option value="01:40 - 02:20">🌙 Xiisadda 2aad [01:40 - 02:20 PM]</option>
+                      <option value="02:20 - 03:00">🌙 Xiisadda 3aad [02:20 - 03:00 PM]</option>
+                      <option value="03:00 - 03:30">🌙 Xiisadda 4aad [03:00 - 03:30 PM]</option>
+                    </optgroup>
+                  </select>
+                </div>
+              </div>
+
+              <div class="teach-att-row-2">
+                <div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <label class="teach-att-label" style="margin-bottom:0;">Saacadda (Live Automatic)</label>
+                    <span style="background:#ef4444; color:white; font-size:0.65rem; font-weight:900; padding:2px 8px; border-radius:10px; animation:pulse 1.5s infinite;">
+                      ● LIVE CLOCK
+                    </span>
+                  </div>
+                  <div style="position:relative;">
+                    <input type="text" id="teach-att-time" class="teach-att-input" readonly style="padding-right:38px; background:#f8fafc; font-weight:800; color:#0f172a;">
+                    <i class="far fa-clock" style="position:absolute; right:14px; top:50%; transform:translateY(-50%); color:#4f46e5;"></i>
+                  </div>
+                </div>
+                <div>
+                  <label class="teach-att-label">Cinwaanka Casharka (Lesson Title)</label>
+                  <input type="text" id="teach-lesson-title" class="teach-att-input" placeholder="Tusaale: Buuraha Soomaaliya">
+                </div>
+              </div>
+
+              <button type="button" class="teach-att-btn" onclick="startInlineTeacherAttendance()">
+                <i class="fas fa-list-check"></i> Bilow Xaadirinta
+              </button>
+
+              <!-- Inline Student Attendance Roster renders here cleanly -->
+              <div id="teacher-inline-attendance-area" style="margin-top:18px;"></div>
+
+              <!-- Quick Result Entry & Homework Buttons -->
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; padding-top:14px; border-top:1px dashed #e2e8f0;">
+                <button type="button" class="btn-secondary-outline" onclick="openExamModal()">
+                  <i class="fas fa-pen-nib" style="color:#d97706;"></i> Gali Natiijo (Results)
+                </button>
+                <button type="button" class="btn-secondary-outline" onclick="openAssignmentModal()">
+                  <i class="fas fa-book-open" style="color:#16a34a;"></i> Baahi Homework
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Profile Summary Cards (exact Image 1 right stack) -->
+          <div>
+            <div class="side-card" style="border-left:5px solid #22c55e;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h3 style="margin:0; color:#16a34a; font-weight:800; font-size:1.05rem;">
+                  <i class="fas fa-user-check"></i> Xaadirintaada (My Attendance)
+                </h3>
+                <span class="badge badge-success">Today</span>
+              </div>
+              <div id="t-my-attendance-box"></div>
+            </div>
+
+            <div class="side-card" style="border-left:5px solid #6366f1;">
+              <h3 style="margin-top:0; margin-bottom:14px; color:#6366f1; font-weight:800; font-size:0.98rem;">
+                <i class="fas fa-id-card"></i> Macluumaadka Shaqada (Professional)
+              </h3>
+              <div class="info-row"><span class="info-key">Position</span><span class="info-val" id="t-prof-role">teacher</span></div>
+              <div class="info-row"><span class="info-key">Salary</span><span class="info-val" style="color:#10b981;" id="t-prof-salary">$0</span></div>
+              <div class="info-row"><span class="info-key">Joining Date</span><span class="info-val" id="t-prof-joined">N/A</span></div>
+              <div class="info-row"><span class="info-key">Qualification</span><span class="info-val" id="t-prof-qual">N/A</span></div>
+            </div>
+
+            <div class="side-card" style="border-left:5px solid #10b981;">
+              <h3 style="margin-top:0; margin-bottom:14px; color:#10b981; font-weight:800; font-size:0.98rem;">
+                <i class="fas fa-phone"></i> Xiriirka (Personal &amp; Contact)
+              </h3>
+              <div class="info-row"><span class="info-key">Phone</span><span class="info-val" id="t-cont-phone">N/A</span></div>
+              <div class="info-row"><span class="info-key">Email</span><span class="info-val" id="t-cont-email">N/A</span></div>
+              <div class="info-row"><span class="info-key">Sex</span><span class="info-val" id="t-cont-sex">N/A</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Assigned Subjects & Active Classes (exact Image 1 bottom cards) -->
+        <div class="bottom-2col">
+          <div class="side-card" style="margin-bottom:0;">
+            <h3 style="margin-top:0; margin-bottom:14px; color:#1e293b; font-weight:800; font-size:1rem;">
+              <i class="fas fa-book-reader" style="color:#4f46e5;"></i> Maaddooyinka (Assigned Subjects)
+            </h3>
+            <div id="t-subjects-tags" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+          </div>
+          <div class="side-card" style="margin-bottom:0;">
+            <h3 style="margin-top:0; margin-bottom:14px; color:#1e293b; font-weight:800; font-size:1rem;">
+              <i class="fas fa-chalkboard-teacher" style="color:#d97706;"></i> Fasalada (Active Classes)
+            </h3>
+            <div id="t-classes-tags" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+          </div>
+        </div>
+
+        <!-- Full Schedule Table -->
+        <div class="side-card" id="t-timetable-card" style="margin-top:22px;">
+          <h3 style="margin-top:0; margin-bottom:14px; color:#1e293b; font-weight:800; font-size:1rem;">
+            <i class="fas fa-clock" style="color:#0284c7;"></i> Jadwalkaaga oo Dhammaystiran (Full Schedule)
+          </h3>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr><th>Maalinta (Day)</th><th>Saacadda (Time)</th><th>Fasalka (Class)</th><th>Maadada (Subject)</th></tr>
+              </thead>
+              <tbody id="t-timetable-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 2. STUDENT DASHBOARD VIEW (Matching Light Style) ── -->
+      <div id="student-view" class="view-panel hidden">
+        <div class="hero-banner">
+          <div style="position:relative; z-index:2;">
+            <h1 id="s-welcome-title">Ku soo dhawaaw, Arday!</h1>
+            <div class="hero-sub" id="s-class-roll">Class • Roll</div>
+            <div class="hero-date-pill"><i class="fas fa-calendar-day"></i> <span id="s-hero-date">Today</span></div>
+          </div>
+          <div class="hero-avatar" id="s-hero-avatar">A</div>
+        </div>
+
+        <div class="stats-grid-3">
+          <div class="grad-card grad-green">
+            <div class="grad-label">Xaadirintaada</div>
+            <div class="grad-val" id="s-att-pct">100%</div>
+          </div>
+          <div class="grad-card grad-purple">
+            <div class="grad-label">Celceliska Imtixaanka</div>
+            <div class="grad-val" id="s-avg-grade">0%</div>
+          </div>
+          <div class="grad-card grad-amber">
+            <div class="grad-label">Baaqiga Lacagta</div>
+            <div class="grad-val" id="s-fee-due">$0</div>
+          </div>
+        </div>
+
+        <div class="dashboard-2col">
+          <div>
+            <div class="side-card" id="s-results-card" style="border-left:5px solid #4f46e5;">
+              <h3 style="margin-top:0; margin-bottom:14px; color:#4f46e5; font-weight:800; font-size:1rem;">
+                <i class="fas fa-graduation-cap"></i> Natiijooyinka Imtixaanka
+              </h3>
+              <div id="s-results-list"></div>
+            </div>
+
+            <div class="side-card" id="s-assignments-card" style="border-left:5px solid #f59e0b;">
+              <h3 style="margin-top:0; margin-bottom:14px; color:#d97706; font-weight:800; font-size:1rem;">
+                <i class="fas fa-tasks"></i> Homework &amp; Assignments
+              </h3>
+              <div id="s-assignments-list"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="side-card" style="border-left:5px solid #5B4BFF;">
+              <h3 style="margin-top:0; margin-bottom:12px; color:#5B4BFF; font-weight:800; font-size:1rem;"><i class="fas fa-id-card"></i> Xogta Ardayga (Personal Info)</h3>
+              <div class="info-row"><span class="info-key">Magaca Buuxa</span><span class="info-val" id="s-info-name">-</span></div>
+              <div class="info-row"><span class="info-key">Roll No / ID</span><span class="info-val" id="s-info-roll">-</span></div>
+              <div class="info-row"><span class="info-key">Fasalka &amp; Qaybta</span><span class="info-val" id="s-info-class">-</span></div>
+              <div class="info-row"><span class="info-key">Jinsiga / Tel</span><span class="info-val" id="s-info-phone">-</span></div>
+              <div class="info-row"><span class="info-key">Waalidka</span><span class="info-val" id="s-info-parent">-</span></div>
+            </div>
+
+            <div class="side-card" style="border-left:5px solid #10b981;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 style="margin:0; color:#16a34a; font-weight:800; font-size:1rem;"><i class="fas fa-wallet"></i> Xaaladda Lacagta</h3>
+                <span class="badge" id="s-fee-badge">N/A</span>
+              </div>
+              <div class="info-row"><span class="info-key">Wadarta Guud</span><span class="info-val" id="s-fee-total">$0</span></div>
+              <div class="info-row"><span class="info-key">La Bixiyay</span><span class="info-val" style="color:#16a34a;" id="s-fee-paid">$0</span></div>
+              <div class="info-row"><span class="info-key">Baaqiga</span><span class="info-val" style="color:#dc2626;" id="s-fee-due-row">$0</span></div>
+              <div id="s-fee-breakdown-list" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="side-card" id="s-attendance-card" style="border-left:5px solid #0ea5e9;">
+              <h3 style="margin-top:0; margin-bottom:12px; color:#0284c7; font-weight:800; font-size:1rem;">
+                <i class="fas fa-calendar-check"></i> Diiwaanka Xaadirinta
+              </h3>
+              <div id="s-attendance-history"></div>
+            </div>
+
+            <div class="side-card" style="border-left:5px solid #7C3AED;">
+              <h3 style="margin-top:0; margin-bottom:12px; color:#7C3AED; font-weight:800; font-size:1rem;">
+                <i class="fas fa-bullhorn"></i> Ogeysiisyada Dugsiga
+              </h3>
+              <div id="s-announcements-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 3. PARENT DASHBOARD VIEW (Matching Light Style) ── -->
+      <div id="parent-view" class="view-panel hidden">
+        <div class="hero-banner">
+          <div style="position:relative; z-index:2;">
+            <h1 id="p-welcome-title">Ku soo dhawaaw, Waalid!</h1>
+            <div class="hero-sub" id="p-phone">Phone: -</div>
+            <div class="role-pills" id="p-children-pills" style="margin-top:12px; margin-bottom:0;"></div>
+          </div>
+          <div class="hero-avatar" id="p-hero-avatar">W</div>
+        </div>
+
+        <div class="stats-grid-3">
+          <div class="grad-card grad-green">
+            <div class="grad-label">Xaadirinta Ubadka</div>
+            <div class="grad-val" id="p-child-att">100%</div>
+          </div>
+          <div class="grad-card grad-purple">
+            <div class="grad-label">Darajada Imtixaanka</div>
+            <div class="grad-val" id="p-child-grade">0%</div>
+          </div>
+          <div class="grad-card grad-amber">
+            <div class="grad-label">Baaqiga Lacagta</div>
+            <div class="grad-val" id="p-fee-due">$0</div>
+          </div>
+        </div>
+
+        <div class="dashboard-2col">
+          <div>
+            <div class="side-card" id="p-results-card" style="border-left:5px solid #4f46e5;">
+              <h3 style="margin-top:0; margin-bottom:12px; color:#4f46e5; font-weight:800; font-size:1rem;">
+                <i class="fas fa-award"></i> Natiijooyinka Ubadka
+              </h3>
+              <div id="p-results-list"></div>
+            </div>
+            <div class="side-card" id="p-attendance-card" style="border-left:5px solid #0ea5e9;">
+              <h3 style="margin-top:0; margin-bottom:12px; color:#0284c7; font-weight:800; font-size:1rem;">
+                <i class="fas fa-calendar-check"></i> Xaadirinta Ubadka
+              </h3>
+              <div id="p-attendance-history"></div>
+            </div>
+          </div>
+          <div>
+            <div class="side-card" style="border-left:5px solid #10b981;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 style="margin:0; color:#16a34a; font-weight:800; font-size:1rem;"><i class="fas fa-wallet"></i> Lacagaha &amp; Risiidhyada</h3>
+                <span class="badge" id="p-fee-badge">N/A</span>
+              </div>
+              <div class="info-row"><span class="info-key">Guud</span><span class="info-val" id="p-fee-total">$0</span></div>
+              <div class="info-row"><span class="info-key">La Bixiyay</span><span class="info-val" style="color:#16a34a;" id="p-fee-paid">$0</span></div>
+              <div id="p-payments-list" style="margin-top:12px;"></div>
+            </div>
+            <div class="side-card" style="border-left:5px solid #f59e0b;">
+              <h3 style="margin-top:0; margin-bottom:8px; color:#d97706; font-weight:800; font-size:1rem;">
+                <i class="fas fa-comment-dots"></i> Warbixinta Macallinka
+              </h3>
+              <p style="font-size:0.86rem; color:#475569; line-height:1.5;" id="p-teacher-remark">Ardaygu waa dadaal badan yahay.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 4. SCHOOL ADMIN / HQ DASHBOARD VIEW (Matching Light Style) ── -->
+      <div id="admin-view" class="view-panel hidden">
+        <div class="hero-banner">
+          <div style="position:relative; z-index:2;">
+            <h1 id="a-welcome-title">Ku soo dhawaaw, Maamule!</h1>
+            <div class="hero-sub" id="a-role">School Portal</div>
+            <div class="hero-date-pill"><i class="fas fa-calendar-day"></i> <span id="a-hero-date">Today</span></div>
+          </div>
+          <div class="hero-avatar" id="a-hero-avatar">AD</div>
+        </div>
+
+        <div class="stats-grid-3">
+          <div class="grad-card grad-green">
+            <div class="grad-label">Wadarta Ardayda</div>
+            <div class="grad-val" id="a-stat-students">0</div>
+          </div>
+          <div class="grad-card grad-amber">
+            <div class="grad-label">Macallimiinta / Shaqaalaha</div>
+            <div class="grad-val" id="a-stat-teachers">0</div>
+          </div>
+          <div class="grad-card grad-purple">
+            <div class="grad-label" id="a-stat-lbl-3">Lacagta La Ururiyey</div>
+            <div class="grad-val" id="a-stat-3">$0</div>
+          </div>
+        </div>
+
+        <div class="side-card hidden" id="a-schools-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h3 style="margin:0; font-weight:800;"><i class="fas fa-school" style="color:#4f46e5;"></i> Dugsiyada Diiwaangashan</h3>
+            <span class="badge badge-info" id="a-schools-count">0</span>
+          </div>
+          <div id="a-schools-list"></div>
+        </div>
+
+        <div class="dashboard-2col" id="a-school-lists-grid">
+          <div class="side-card" id="a-students-card" style="border-left:5px solid #4f46e5;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <h3 style="margin:0; font-weight:800; font-size:1rem;"><i class="fas fa-user-graduate" style="color:#4f46e5;"></i> Ardayda Dugsiga</h3>
+              <span class="badge badge-info" id="a-students-count">0</span>
+            </div>
+            <input type="text" class="form-input" placeholder="Raadi magaca ama Roll No..." oninput="filterAdminStudents(this.value)" style="margin-bottom:12px;">
+            <div id="a-students-list"></div>
+          </div>
+
+          <div class="side-card" id="a-staff-card" style="border-left:5px solid #10b981;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <h3 style="margin:0; font-weight:800; font-size:1rem;"><i class="fas fa-users-cog" style="color:#16a34a;"></i> Macallimiinta &amp; Shaqaalaha</h3>
+              <span class="badge badge-success" id="a-staff-count">0</span>
+            </div>
+            <div id="a-staff-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 5. STUDENTS SECTION VIEW ── -->
+      <div id="students-view" class="view-panel hidden">
+        <div class="hero-banner" style="padding:20px 26px;">
+          <div style="position:relative; z-index:2;">
+            <h1 style="font-size:1.45rem;"><i class="fas fa-user-graduate"></i> Ardayda Dugsiga (Students)</h1>
+            <div class="hero-sub" id="st-view-subtitle">Liiska ardayda fasalada aad dhigto iyo xogtooda</div>
+          </div>
+          <div class="hero-date-pill" style="margin-top:0; font-size:0.88rem;" id="st-total-pill">0 Arday</div>
+        </div>
+
+        <div class="side-card">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin-bottom:16px;">
+            <div>
+              <label class="form-label">Raadi Arday (Magaca / Roll No / Tel)</label>
+              <input type="text" id="st-search-input" class="form-input" placeholder="Raadi magaca ama Roll No..." oninput="renderStudentsSection()">
+            </div>
+            <div>
+              <label class="form-label">Kala Saar Fasalka (Filter Class)</label>
+              <select id="st-class-filter" class="form-input" onchange="renderStudentsSection()">
+                <option value="">Dhammaan Fasalada</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Ardayga (Name)</th>
+                  <th>Roll No</th>
+                  <th>Fasalka (Class)</th>
+                  <th>Jinsiga (Sex)</th>
+                  <th>Tel / Waalidka</th>
+                  <th>Status</th>
+                  <th>Ficil</th>
+                </tr>
+              </thead>
+              <tbody id="st-view-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 6. MY TIMETABLE SECTION VIEW (Exact app.js Structure) ── -->
+      <div id="timetable-view" class="view-panel hidden">
+        <div class="side-card" style="padding:0; overflow:hidden;">
+          <div style="background:linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); padding:22px 26px; color:white; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+            <div>
+              <h2 style="margin:0; font-size:1.5rem; font-weight:900;">
+                <i class="fas fa-calendar-day"></i> <span id="tt-view-heading">Jadwalkaaga Maanta</span>
+              </h2>
+              <p style="margin:5px 0 0; color:rgba(255,255,255,0.85); font-size:0.88rem;" id="tt-view-sub">-</p>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <button type="button" onclick="window.print()" style="background:white; color:#4338ca; border:none; border-radius:10px; padding:8px 14px; font-weight:800; font-size:0.82rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                <i class="fas fa-print"></i> Daabac Jadwalka
+              </button>
+              <div style="background:rgba(255,255,255,0.18); border-radius:10px; padding:8px 16px; text-align:center;">
+                <div style="font-size:1.55rem; font-weight:900; line-height:1;" id="tt-today-count-badge">0</div>
+                <div style="font-size:0.68rem; font-weight:800; opacity:0.9;">XIISADOOD MAANTA</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="portal-tab-bar">
+            <button type="button" class="portal-tab-btn active" id="tt-tab-today" onclick="switchTimetableTab('today')">
+              <i class="fas fa-sun" style="color:#f59e0b;"></i> Maanta (<span id="tt-tab-today-n">0</span>)
+            </button>
+            <button type="button" class="portal-tab-btn" id="tt-tab-week" onclick="switchTimetableTab('week')">
+              <i class="fas fa-calendar-week" style="color:#10b981;"></i> Jadwalka Toddobaadka
+            </button>
+            <button type="button" class="portal-tab-btn" id="tt-tab-history" onclick="switchTimetableTab('history')">
+              <i class="fas fa-history" style="color:#6366f1;"></i> Taariikhda Xiisadaha (<span id="tt-tab-hist-n">0</span>)
+            </button>
+          </div>
+
+          <div id="tt-panel-today" style="padding:20px;"></div>
+          <div id="tt-panel-week" class="hidden" style="padding:20px;"></div>
+          <div id="tt-panel-history" class="hidden" style="padding:20px;"></div>
+        </div>
+      </div>
+
+      <!-- ── 7. RESULTS ENTRY / EXAM RESULTS MANAGEMENT SECTION VIEW (Exact Screenshot Design) ── -->
+      <div id="results-view" class="view-panel hidden">
+        <!-- Page Title Row matching "← 📝 Imtixaanada & Natiijada" -->
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <button type="button" onclick="switchNav('home')" style="width:34px; height:34px; border-radius:50%; border:1px solid #cbd5e1; background:#ffffff; color:#334155; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+              <i class="fas fa-arrow-left" style="font-size:0.85rem;"></i>
+            </button>
+            <h2 style="margin:0; font-size:1.25rem; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;" id="res-view-title">
+              <span>📝</span> Imtixaanada &amp; Natiijada
+            </h2>
+          </div>
+          <button type="button" id="res-open-hw-btn" onclick="openAssignmentModal()" style="background:#eef2ff; border:1px solid #c7d2fe; color:#4338ca; padding:8px 14px; border-radius:10px; font-weight:800; font-size:0.8rem; cursor:pointer;">
+            <i class="fas fa-book-open"></i> + Baahi Homework
+          </button>
+        </div>
+
+        <!-- Teacher / Admin Exam Results Management Card -->
+        <div id="res-entry-workspace" class="side-card" style="padding:20px 22px;">
+          <!-- Header bar: Title + Primary/Secondary pills + Enter Marks / View Results tabs -->
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; padding-bottom:16px; border-bottom:1px solid #e2e8f0;">
+            <h3 style="margin:0; font-size:1.18rem; font-weight:700; color:#1e293b;">Exam Results Management</h3>
+
+            <div style="display:flex; gap:10px; align-items:center;">
+              <button type="button" id="res-lvl-primary" onclick="setExamLevelFilter('Primary')" style="padding:6px 18px; border-radius:20px; border:1px solid #4f46e5; background:#4f46e5; color:#ffffff; font-weight:700; font-size:0.82rem; cursor:pointer;">Primary</button>
+              <button type="button" id="res-lvl-secondary" onclick="setExamLevelFilter('Secondary')" style="padding:6px 18px; border-radius:20px; border:1px solid #4f46e5; background:transparent; color:#4f46e5; font-weight:700; font-size:0.82rem; cursor:pointer;">Secondary</button>
+            </div>
+
+            <div style="display:inline-flex; border:1px solid #cbd5e1; border-radius:6px; overflow:hidden; background:#f8fafc;">
+              <button type="button" id="res-tab-entry" onclick="setExamModeTab('entry')" style="padding:6px 12px; border:none; border-right:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-weight:700; font-size:0.8rem; cursor:pointer;">Enter Marks</button>
+              <button type="button" id="res-tab-view" onclick="setExamModeTab('view')" style="padding:6px 12px; border:none; background:#f1f5f9; color:#475569; font-weight:600; font-size:0.8rem; cursor:pointer;">View Results</button>
+            </div>
+          </div>
+
+          <!-- 3-Column Filter Row: Class | Subject | Term -->
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px; margin-top:16px;">
+            <div>
+              <label class="form-label" style="font-size:0.78rem; color:#475569;">Class</label>
+              <select id="res-page-class" class="form-input" onchange="onExamClassFilterChange()">
+                <option value="">Select Class</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" style="font-size:0.78rem; color:#475569;">Subject</label>
+              <select id="res-page-subject" class="form-input" onchange="renderExamManagementBody()">
+                <option value="">Select Subject</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" style="font-size:0.78rem; color:#475569;">Term</label>
+              <select id="res-page-exam" class="form-input" onchange="renderExamManagementBody()">
+                <option value="Monthly 1">Monthly 1 (10 Marks)</option>
+                <option value="Midterm">Midterm (40 Marks)</option>
+                <option value="Monthly 2">Monthly 2 (10 Marks)</option>
+                <option value="Final">Final (40 Marks)</option>
+                <option value="Total">Total (100 Marks)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Content Area (Empty state or Marks Entry / View Results Table) -->
+          <div id="res-content-area" style="margin-top:18px;">
+            <div style="border:1px solid #e2e8f0; border-radius:12px; padding:42px 18px; text-align:center; color:#64748b; background:#ffffff;">
+              <i class="fas fa-info-circle" style="font-size:1.1rem; margin-bottom:6px; display:block; color:#64748b;"></i>
+              <p style="margin:0; font-size:0.85rem;">Please select class and subject to continue.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student / Parent Results View -->
+        <div id="res-viewer-workspace" class="hidden">
+          <div class="side-card" style="border-left:5px solid #4f46e5;">
+            <h3 style="margin:0 0 12px; font-weight:800; color:#4f46e5;"><i class="fas fa-award"></i> Natiijooyinka Imtixaanaadka</h3>
+            <div id="res-viewer-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 8. JADWALKA SANADKA SECTION VIEW (Academic Calendar) ── -->
+      <div id="calendar-view" class="view-panel hidden">
+        <div class="side-card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+          <div>
+            <span style="background:#e0e7ff; color:#4338ca; font-weight:800; font-size:0.74rem; padding:3px 10px; border-radius:20px; text-transform:uppercase;">Jadwalka Sanadka</span>
+            <h2 style="margin:6px 0 2px; font-size:1.45rem; font-weight:900; color:#0f172a;" id="cal-year-heading">Jadwalka Sanad Dugsiyeedka 2026 - 2027</h2>
+            <p style="margin:0; color:#64748b; font-size:0.84rem;">Bilaha waxbarashada, maalmaha fasaxyada, iyo xilliyada imtixaanaadka.</p>
+          </div>
+          <button type="button" onclick="window.print()" style="background:#f8fafc; border:1px solid #cbd5e1; color:#1e293b; border-radius:10px; padding:9px 16px; font-weight:700; font-size:0.84rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+            <i class="fas fa-print"></i> Daabaco Jadwalka
+          </button>
+        </div>
+
+        <div class="side-card">
+          <h3 style="margin:0 0 14px; font-size:1.05rem; font-weight:800; color:#0f172a;">
+            <i class="fas fa-calendar-check" style="color:#4f46e5;"></i> Qorshaha Bilaha Sanadka (Annual Monthly Breakdown)
+          </h3>
+          <div class="calendar-months-grid" id="cal-months-grid"></div>
+        </div>
+
+        <div class="side-card" style="border-left:5px solid #f59e0b;">
+          <h3 style="margin:0 0 14px; font-size:1.05rem; font-weight:800; color:#0f172a;">
+            <i class="fas fa-umbrella-beach" style="color:#d97706;"></i> Diiwaanka Fasaxyada Sanadkan (School Breaks &amp; Holidays)
+          </h3>
+          <div id="cal-vacations-list"></div>
+        </div>
+      </div>
+
+      <!-- ── 8B. ANNOUNCEMENTS & NOTIFICATIONS VIEW ── -->
+      <div id="announcements-view" class="view-panel hidden">
+        <div class="hero-banner" style="padding:20px 26px;">
+          <div style="position:relative; z-index:2;">
+            <h1 style="font-size:1.45rem;"><i class="fas fa-bullhorn"></i> Ogeysiisyada &amp; Fariimaha Dugsiga</h1>
+            <div class="hero-sub">Dhammaan ogeysiisyada rasmiga ah ee dugsigaaga</div>
+          </div>
+          <button type="button" onclick="renderAnnouncementsSection(true)" class="btn-icon" style="background:rgba(255,255,255,0.2); color:white; border:1px solid rgba(255,255,255,0.3);"><i class="fas fa-sync-alt"></i></button>
+        </div>
+        <div class="side-card" style="border-left:5px solid #5B4BFF;">
+          <div id="announcements-view-list"></div>
+        </div>
+      </div>
+
+      <!-- ── 5. PROFILE & SYSTEM CONNECTION VIEW ── -->
+      <div id="profile-view" class="view-panel hidden">
+        <div class="side-card" style="border-left:5px solid #5B4BFF;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h3 style="margin:0; font-weight:800; color:#5B4BFF;"><i class="fas fa-id-card"></i> Xogta Akoonka &amp; Xiriirka Dugsiga</h3>
+            <span class="badge badge-success">🟢 Connected</span>
+          </div>
+          <div class="info-row"><span class="info-key">Dugsiga</span><span class="info-val" id="prof-school-name">-</span></div>
+          <div class="info-row"><span class="info-key">School Code / ID</span><span class="info-val" id="prof-school-code">-</span></div>
+          <div class="info-row"><span class="info-key">Magaca Isticmaalaha</span><span class="info-val" id="prof-user-name">-</span></div>
+          <div class="info-row"><span class="info-key">Username</span><span class="info-val" id="prof-username">-</span></div>
+          <div class="info-row"><span class="info-key">Doorka (Role)</span><span class="info-val" id="prof-user-role">-</span></div>
+        </div>
+
+        <div class="side-card" style="border-left:5px solid #7C3AED;">
+          <h3 style="margin-top:0; margin-bottom:10px; font-weight:800; color:#7C3AED;"><i class="fas fa-key"></i> Beddel Password-ka (Change Password)</h3>
+          <p style="font-size:0.84rem; color:#64748b; margin-bottom:14px;">
+            Isbeddelka password-ku wuxuu si toos ah uga shaqeynayaa labada Portal (Main System &amp; Mobile Portal).
+          </p>
+          <form id="mobile-change-pass-form" onsubmit="handleMobilePasswordChange(event)">
+            <div class="form-group">
+              <label class="form-label">Password-ka Hadda (Current Password)</label>
+              <input type="password" id="mp-cur-pass" class="form-input" required placeholder="Gali password-ka hadda">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password-ka Cusub (New Password)</label>
+              <input type="password" id="mp-new-pass" class="form-input" required minlength="8" placeholder="Ugu yaraan 8 xaraf ama nambar">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Xaqiiji Password-ka Cusub (Confirm)</label>
+              <input type="password" id="mp-conf-pass" class="form-input" required minlength="8" placeholder="Ku celi password-ka cusub (min 8)">
+            </div>
+            <button type="submit" class="btn-primary" id="mp-pass-btn">
+              <i class="fas fa-save"></i> Kaydi Password-ka Cusub
+            </button>
+          </form>
+        </div>
+
+        <div class="side-card" style="border-left:5px solid #10b981;">
+          <h3 style="margin-top:0; margin-bottom:8px; font-weight:800;"><i class="fas fa-link" style="color:#16a34a;"></i> Ku Xir Nidaamka Guud (Desktop/Web)</h3>
+          <p style="font-size:0.86rem; color:#64748b; margin-bottom:14px; line-height:1.5;">
+            Isbeddel kasta oo laga sameeyo Mobile Portal-ka (xaadirinta, dhibcaha, homework-ka) si toos ah ayuu ugu kaydsamaa nidaamka dugsiga.
+          </p>
+          <a href="index.html" class="btn-primary" style="text-decoration:none; margin-bottom:10px;">
+            <i class="fas fa-desktop"></i> Fur Nidaamka Guud (Web System)
+          </a>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Bottom Mobile Navigation Bar -->
+    <nav class="bottom-nav" id="bottom-nav-bar">
+      <div class="nav-item active" data-nav="home" onclick="switchNav('home')"><i class="fas fa-home"></i><span>Dashboard</span></div>
+      <div class="nav-item" data-nav="students" id="bn-nav-students" onclick="switchNav('students')"><i class="fas fa-user-graduate"></i><span>Students</span></div>
+      <div class="nav-item" data-nav="timetable" onclick="switchNav('timetable')"><i class="fas fa-clock"></i><span>Timetable</span></div>
+      <div class="nav-item" data-nav="results" onclick="switchNav('results')"><i class="fas fa-certificate"></i><span id="bn-nav-res-label">Results</span></div>
+      <div class="nav-item" data-nav="calendar" onclick="switchNav('calendar')"><i class="fas fa-calendar-alt"></i><span>Sanadka</span></div>
+    </nav>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       MODALS FOR EXAM RESULTS & HOMEWORK
+  ══════════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="exam-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Gali Natiijada Imtixaanka</div>
+        <button class="btn-icon" onclick="closeModals()"><i class="fas fa-times"></i></button>
+      </div>
+      <form onsubmit="submitExamResults(event)">
+        <div class="form-group">
+          <label class="form-label">Magaca Imtixaanka</label>
+          <select id="exam-name-input" class="form-input" required>
+            <option value="Monthly 1">Monthly 1</option>
+            <option value="Midterm">Midterm</option>
+            <option value="Monthly 2">Monthly 2</option>
+            <option value="Final">Final</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Maaddada</label>
+          <select id="exam-subject-input" class="form-input" required></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fasalka</label>
+          <select id="exam-class-input" class="form-input" onchange="renderExamEntryStudents()" required></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Dhibcaha Ugu Badan (Max Marks)</label>
+          <input type="number" id="exam-max-input" class="form-input" value="100" min="1" max="100" required>
+        </div>
+        <div id="exam-students-inputs" style="max-height:220px; overflow-y:auto; margin-bottom:14px;"></div>
+        <button type="submit" class="btn-primary"><i class="fas fa-upload"></i> Kaydi &amp; Baahi Natiijooyinka</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="assignment-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Baahi Homework Cusub</div>
+        <button class="btn-icon" onclick="closeModals()"><i class="fas fa-times"></i></button>
+      </div>
+      <form onsubmit="submitAssignment(event)">
+        <div class="form-group">
+          <label class="form-label">Cinwaanka Homework-ka</label>
+          <input type="text" id="asgn-title-input" class="form-input" placeholder="Tusaale: Cutubka 3aad Su'aalaha" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fasalka</label>
+          <select id="asgn-class-input" class="form-input" required></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Maaddada</label>
+          <select id="asgn-subject-input" class="form-input" required></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Faahfaahin</label>
+          <textarea id="asgn-desc-input" class="form-input" rows="3" placeholder="Gali faahfaahinta homework-ka..."></textarea>
+        </div>
+        <button type="submit" class="btn-primary"><i class="fas fa-paper-plane"></i> Baahi Homework-ka</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // No hardcoded client-side API key; authenticated requests use signed Bearer JWT tokens.
+    let currentRole = 'Admin';
+    let currentUser = null;
+    let currentDashboardData = null;
+    let registeredSchoolsList = [];
+    let liveClockTimer = null;
+
+    function getApiBase() {
+      const savedRemote = localStorage.getItem('xogmaal_remote_server');
+      if (savedRemote && savedRemote !== 'null' && savedRemote.startsWith('http')) {
+        return savedRemote.replace(/\/+$/, '');
+      }
+      if (window.location.protocol === 'file:' || ['5500', '5501', '5000', '8080', '5173', '3001'].includes(window.location.port)) {
+        return 'http://localhost:3000';
+      }
+      return window.location.protocol + '//' + window.location.host;
+    }
+
+    function setConnectionStatus(online) {
+      const pill = document.getElementById('conn-status-pill');
+      if (!pill) return;
+      pill.innerHTML = online
+        ? `<i class="fas fa-check-circle" style="color:#16a34a;"></i> Server-ka Dugsiga Waa Shidan Yahay (${getApiBase()})`
+        : `<i class="fas fa-exclamation-triangle" style="color:#d97706;"></i> Server-ka (Port 3000) Ma Shidna — Local Mode`;
+    }
+
+    function getLocalRegisteredSchools() {
+      const map = new Map();
+      for (const k of ['xogmaal_schools', 'zaakir_schools', 'sys_schools']) {
+        try {
+          const arr = JSON.parse(localStorage.getItem(k) || '[]');
+          if (Array.isArray(arr)) {
+            arr.forEach(s => {
+              if (s && s.id && s.id !== 'global') {
+                const st = (s.status || 'Active').toLowerCase();
+                if (!['inactive', 'disabled', 'suspended', 'blocked', 'pending'].includes(st)) {
+                  map.set(s.id, { ...(map.get(s.id) || {}), ...s, code: s.code || s.id });
+                }
+              }
+            });
+          }
+        } catch (e) {}
+      }
+      return Array.from(map.values());
+    }
+
+    async function mobileFetch(endpoint, options = {}) {
+      const headers = { ...(options.headers || {}) };
+      if (!headers['Content-Type']) headers['Content-Type'] = 'application/json';
+      if (currentUser && currentUser.token) {
+        headers['Authorization'] = `Bearer ${currentUser.token}`;
+      }
+      const resp = await fetch(getApiBase() + endpoint, { ...options, headers });
+      if (resp.status === 401 && !endpoint.includes('/auth/login')) {
+        showToast('Session-kaagu wuu dhacay. Fadlan dib u gal.', 'error');
+        logout(true);
+      }
+      return resp;
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      const icon = type === 'error' ? 'fa-exclamation-circle' : type === 'success' ? 'fa-check-circle' : 'fa-info-circle';
+      const color = type === 'error' ? '#f87171' : type === 'success' ? '#34d399' : '#38bdf8';
+      toast.innerHTML = `<i class="fas ${icon}" style="color:${color};"></i> <span>${msg}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    function getInitials(name) {
+      return String(name || 'U').trim().split(/\s+/).map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'U';
+    }
+
+    function formatTodayLong() {
+      return new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    function startLiveClock() {
+      if (liveClockTimer) clearInterval(liveClockTimer);
+      const tick = () => {
+        const el = document.getElementById('teach-att-time');
+        if (!el) return;
+        const now = new Date();
+        let hours = now.getHours();
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12 || 12;
+        el.value = `${String(hours).padStart(2, '0')}:${minutes}:${seconds} ${ampm}`;
+      };
+      tick();
+      liveClockTimer = setInterval(tick, 1000);
+    }
+
+    function toggleLoginPass() {
+      const inp = document.getElementById('login-password');
+      const eye = document.getElementById('login-pass-eye');
+      if (!inp) return;
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      if (eye) eye.className = inp.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+    }
+
+    function getLockedSchoolCodeFromUrl() {
+      const urlParams = new URLSearchParams(window.location.search);
+      return (urlParams.get('code') || urlParams.get('school') || urlParams.get('schoolId') || '').trim();
+    }
+
+    function selectRole(role) {
+      const lockedCode = getLockedSchoolCodeFromUrl();
+      if (lockedCode && role === 'SystemStaff') {
+        role = 'Admin';
+      }
+      currentRole = role;
+      document.querySelectorAll('#role-selector .role-pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.role === role);
+      });
+      const schoolGroup = document.getElementById('school-select-group');
+      const schoolInput = document.getElementById('login-school-id');
+      if (role === 'SystemStaff') {
+        if (schoolGroup) schoolGroup.classList.add('hidden');
+        if (schoolInput) { schoolInput.required = false; schoolInput.value = 'HQ-000'; }
+      } else {
+        if (schoolGroup) schoolGroup.classList.remove('hidden');
+        if (schoolInput) {
+          schoolInput.required = true;
+          if (lockedCode) {
+            schoolInput.value = lockedCode;
+          } else if (schoolInput.value === 'HQ-000') {
+            schoolInput.value = document.getElementById('login-school-select')?.value || '';
+          }
+        }
+      }
+      const userLabel = document.getElementById('username-label');
+      if (role === 'Parent') userLabel.innerText = 'Parent Phone / Username / Name';
+      else if (role === 'Student') userLabel.innerText = 'Student Roll No / Name / Phone';
+      else if (role === 'Teacher') userLabel.innerText = 'Teacher Name / Username / Phone';
+      else userLabel.innerText = 'Username / Email / Phone';
+    }
+
+    function toggleMobileDrawer(open) {
+      const ov = document.getElementById('mobile-drawer-overlay');
+      if (ov) ov.classList.toggle('active', !!open);
+    }
+
+    function openMainWebSystem() {
+      const code = currentUser ? (currentUser.schoolCode || currentUser.schoolID) : '';
+      window.location.href = code ? `index.html?code=${encodeURIComponent(code)}` : 'index.html';
+    }
+
+    function updateNavigationForRole(role) {
+      const isTeacherOrAdmin = role !== 'Student' && role !== 'Parent';
+      ['sb-nav-students', 'dr-nav-students', 'bn-nav-students'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = isTeacherOrAdmin ? '' : 'none';
+      });
+      const acadLabel = role === 'Student' || role === 'Parent' ? 'Natiijooyinka' : 'Results Entry';
+      const ttLabel = role === 'Teacher' ? 'My Timetable' : 'Jadwalka (Timetable)';
+      ['sb-nav-acad-label', 'dr-nav-acad-label'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = acadLabel;
+      });
+      ['sb-nav-tt-label', 'dr-nav-tt-label'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = ttLabel;
+      });
+      const bnRes = document.getElementById('bn-nav-res-label');
+      if (bnRes) bnRes.innerText = role === 'Student' || role === 'Parent' ? 'Natiijo' : 'Results';
+    }
+
+    function applyBrandPreview(school) {
+      const hdrTitle = document.getElementById('app-header-title');
+      const hdrLogo = document.getElementById('header-brand-logo');
+      const sbName = document.getElementById('sb-school-name');
+      const sbLogo = document.getElementById('sb-brand-logo');
+      const drName = document.getElementById('drawer-school-name');
+      const drLogo = document.getElementById('drawer-brand-logo');
+      const loginTitle = document.getElementById('login-school-heading');
+      const loginLogo = document.getElementById('login-brand-logo');
+      const name = school?.name || 'Xogmaal Portal';
+      const logo = school?.logoUrl || './assets/branding/xogmaal_logo.png';
+      if (hdrTitle) hdrTitle.innerText = name;
+      if (sbName) sbName.innerText = name;
+      if (drName) drName.innerText = name;
+      if (loginTitle) loginTitle.innerText = school ? name : 'Mobile Portal Login';
+      [hdrLogo, sbLogo, drLogo, loginLogo].forEach(img => { if (img) img.src = logo; });
+    }
+
+    function onSchoolSelectChange(val) {
+      const inp = document.getElementById('login-school-id');
+      if (inp) inp.value = val;
+      const found = registeredSchoolsList.find(s => s.id === val || s.code === val);
+      applyBrandPreview(found || null);
+    }
+
+    function onSchoolIdInput(val) {
+      const sel = document.getElementById('login-school-select');
+      const q = (val || '').trim().toLowerCase();
+      const found = registeredSchoolsList.find(s => s.id.toLowerCase() === q || (s.code || '').toLowerCase() === q);
+      if (sel) sel.value = found ? found.id : '';
+      applyBrandPreview(found || null);
+    }
+
+    async function loadRegisteredSchoolsForLogin() {
+      const sel = document.getElementById('login-school-select');
+      const inp = document.getElementById('login-school-id');
+      const applyList = (list) => {
+        registeredSchoolsList = list;
+        if (sel) {
+          sel.innerHTML = list.length > 0
+            ? '<option value="">-- Dooro Iskuulkaaga --</option>' +
+              list.map(s => `<option value="${s.id}">${s.name} (${s.code || s.id})</option>`).join('')
+            : '<option value="">-- Gali School Code-ka hoose --</option>';
+        }
+        const urlCode = getLockedSchoolCodeFromUrl();
+        if (urlCode) {
+          const match = list.find(s => s.id.toLowerCase() === urlCode.toLowerCase() || (s.code || '').toLowerCase() === urlCode.toLowerCase());
+          if (match) {
+            if (sel) {
+              sel.innerHTML = `<option value="${match.id}">${match.name} (${match.code || match.id})</option>`;
+              sel.value = match.id;
+              sel.disabled = true;
+            }
+            if (inp) {
+              inp.value = match.code || match.id;
+              inp.readOnly = true;
+            }
+            applyBrandPreview(match);
+            return;
+          }
+        }
+        if (inp && inp.value) onSchoolIdInput(inp.value);
+      };
+
+      try {
+        const resp = await mobileFetch('/mobile/schools');
+        const data = await resp.json();
+        if (resp.ok && data.success && Array.isArray(data.schools)) {
+          setConnectionStatus(true);
+          applyList(data.schools);
+          return;
+        }
+      } catch (e) {}
+
+      setConnectionStatus(false);
+      applyList(getLocalRegisteredSchools());
+    }
+
+    function checkUrlParams() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const roleParam = urlParams.get('role');
+      const codeParam = getLockedSchoolCodeFromUrl();
+      if (codeParam) {
+        const inp = document.getElementById('login-school-id');
+        if (inp) { inp.value = codeParam; inp.readOnly = true; }
+        // Hide HQ Staff role when opened via a school-specific link
+        const hqPill = document.querySelector('#role-selector .role-pill[data-role="SystemStaff"]');
+        if (hqPill) hqPill.style.display = 'none';
+      }
+      if (roleParam && !(codeParam && roleParam === 'SystemStaff')) selectRole(roleParam);
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const lockedCode = getLockedSchoolCodeFromUrl();
+      if (lockedCode && currentRole === 'SystemStaff') {
+        showToast('⛔ Link-gan waa mid u gaar ah dugsiga.', 'error');
+        return;
+      }
+      const schoolID = lockedCode || (document.getElementById('login-school-id').value || '').trim();
+      const username = (document.getElementById('login-username').value || '').trim();
+      const password = (document.getElementById('login-password').value || '').trim();
+      const btn = document.getElementById('login-submit-btn');
+
+      if (!password) {
+        showToast('Fadlan gali Password-kaaga!', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Hubinayaa...</span>';
+
+      try {
+        const resp = await mobileFetch('/mobile/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ schoolID, role: currentRole, username, password })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.success) {
+          showToast(data.error || 'Login-ku wuu fashilmay. Hubi xogtaada.', 'error');
+          return;
+        }
+
+        currentUser = data;
+        localStorage.setItem('zm_mobile_user', JSON.stringify(data));
+        try {
+          if (data.token) sessionStorage.setItem('sys_session_token', data.token);
+        } catch (_) {}
+        try {
+          const map = JSON.parse(localStorage.getItem('zm_saved_mobile_creds') || '{}') || {};
+          const key = username.toLowerCase();
+          const list = Array.isArray(map[key]) ? map[key].filter(c => c.role !== currentRole || c.schoolID !== schoolID) : [];
+          list.unshift({ username, password, role: currentRole, schoolID });
+          map[key] = list.slice(0, 5);
+          localStorage.setItem('zm_saved_mobile_creds', JSON.stringify(map));
+        } catch (_) {}
+        showToast(`✅ Soo dhawoow, ${data.fullName || 'User'}!`, 'success');
+        await renderDashboard();
+      } catch (err) {
+        showToast('Cilad xiriirka server-ka: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> <span>Gal Portal-ka Dugsiga</span>';
+      }
+    }
+
+    async function restoreSession() {
+      try {
+        const stored = localStorage.getItem('zm_mobile_user');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (parsed && parsed.token) {
+            currentUser = parsed;
+            const meResp = await mobileFetch('/mobile/auth/me').catch(() => null);
+            if (meResp && meResp.status === 401) {
+              return false;
+            }
+            if (meResp && meResp.ok) {
+              const meData = await meResp.json().catch(() => null);
+              if (meData && meData.user) {
+                currentUser = { ...currentUser, ...meData.user, token: currentUser.token };
+                localStorage.setItem('zm_mobile_user', JSON.stringify(currentUser));
+              }
+            }
+            renderDashboard();
+            return true;
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    let mobileSyncTimer = null;
+
+    function startMobileAutoSync() {
+      if (mobileSyncTimer) clearInterval(mobileSyncTimer);
+      mobileSyncTimer = setInterval(async () => {
+        if (!currentUser || document.visibilityState === 'hidden') return;
+        const activeModal = document.querySelector('.modal-overlay.active');
+        const focusedInput = document.querySelector('input:focus, textarea:focus, select:focus');
+        if (activeModal || focusedInput) return;
+        try {
+          const role = currentUser.userRole;
+          if (role === 'Teacher') await loadTeacherDashboard();
+          else if (role === 'Student') await loadStudentDashboard();
+          else if (role === 'Parent') await loadParentDashboard();
+          else await loadAdminDashboard();
+        } catch (_) {}
+      }, 15000);
+    }
+
+    async function logout(silent = false) {
+      const tokenToRevoke = currentUser?.token || '';
+      currentUser = null;
+      currentDashboardData = null;
+      if (liveClockTimer) clearInterval(liveClockTimer);
+      if (mobileSyncTimer) { clearInterval(mobileSyncTimer); mobileSyncTimer = null; }
+      localStorage.removeItem('zm_mobile_user');
+      try { sessionStorage.removeItem('sys_session_token'); } catch (_) {}
+      if (tokenToRevoke) {
+        fetch(getApiBase() + '/mobile/auth/logout', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + tokenToRevoke
+          }
+        }).catch(() => {});
+      }
+      document.getElementById('main-app').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('login-password').value = '';
+      applyBrandPreview(null);
+      if (!silent) showToast('Waad ka baxday nidaamka (Logged out).', 'info');
+    }
+
+    function showRoleDashboardView() {
+      if (!currentUser) return;
+      document.querySelectorAll('.view-panel').forEach(v => v.classList.add('hidden'));
+      const role = currentUser.userRole;
+      if (role === 'Teacher') document.getElementById('teacher-view').classList.remove('hidden');
+      else if (role === 'Student') document.getElementById('student-view').classList.remove('hidden');
+      else if (role === 'Parent') document.getElementById('parent-view').classList.remove('hidden');
+      else document.getElementById('admin-view').classList.remove('hidden');
+    }
+
+    async function renderDashboard() {
+      if (!currentUser) return;
+
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+
+      applyBrandPreview({ name: currentUser.schoolName, logoUrl: currentUser.schoolLogo });
+      const role = currentUser.userRole;
+      updateNavigationForRole(role);
+      document.getElementById('user-role-badge').innerText = `${role} • ${currentUser.schoolCode || currentUser.schoolID}`;
+      document.getElementById('sb-role-badge').innerText = `${role} • ${currentUser.schoolCode || currentUser.schoolID}`;
+      const drRole = document.getElementById('drawer-role-badge');
+      if (drRole) drRole.innerText = `${role} • ${currentUser.schoolCode || currentUser.schoolID}`;
+
+      document.getElementById('prof-school-name').innerText = currentUser.schoolName || currentUser.schoolID || '-';
+      document.getElementById('prof-school-code').innerText = currentUser.schoolCode || currentUser.schoolID || '-';
+      document.getElementById('prof-user-name').innerText = currentUser.fullName || currentUser.username || '-';
+      const profU = document.getElementById('prof-username');
+      if (profU) profU.innerText = currentUser.username || '-';
+      document.getElementById('prof-user-role').innerText = role || '-';
+
+      showRoleDashboardView();
+
+      if (role === 'Teacher') await loadTeacherDashboard();
+      else if (role === 'Student') await loadStudentDashboard();
+      else if (role === 'Parent') await loadParentDashboard();
+      else await loadAdminDashboard();
+
+      startMobileAutoSync();
+    }
+
+    /* ─── 1. TEACHER DASHBOARD (Image 1 Exact Data & Layout) ─── */
+    async function loadTeacherDashboard() {
+      startLiveClock();
+      try {
+        const resp = await mobileFetch('/mobile/teacher/dashboard-data');
+        const data = await resp.json();
+        if (!resp.ok || !data.success) return;
+
+        const td = data.teacherData;
+        currentDashboardData = td;
+        const tName = td.name || currentUser.fullName || 'Macallin';
+
+        document.getElementById('t-welcome-title').innerText = `Ku soo dhawaaw, Macallin ${tName}!`;
+        document.getElementById('t-hero-sub').innerText = `${td.qualification || td.role || 'teacher'} | ID: ${td.teacherID || td.id || 'N/A'}`;
+        document.getElementById('t-hero-date').innerText = formatTodayLong();
+
+        const avEl = document.getElementById('t-hero-avatar');
+        if (td.photo) {
+          avEl.innerHTML = `<img src="${td.photo}" alt="${tName}">`;
+        } else {
+          avEl.innerText = getInitials(tName);
+        }
+
+        const pct = Number(td.attendancePct || 0);
+        document.getElementById('t-att-pct').innerText = `${pct}%`;
+        document.getElementById('t-att-bar').style.width = `${pct}%`;
+        document.getElementById('t-today-periods').innerText = td.todayPeriodsCount || 0;
+        document.getElementById('t-exp-years').innerHTML = `${td.experience || '0'} <span style="font-size:0.85rem; font-weight:600;">Years</span>`;
+
+        // Quick Entry Class & Subject selects
+        const clsList = (td.assignedClasses && td.assignedClasses.length) ? td.assignedClasses : (td.classes || []);
+        const subList = td.subjects || [];
+        document.getElementById('teach-att-class').innerHTML = '<option value="">Dooro Fasal...</option>' +
+          clsList.map(c => `<option value="${c}">${c}</option>`).join('');
+        document.getElementById('teach-att-subject').innerHTML = '<option value="">Dooro Maaddo...</option>' +
+          subList.map(s => `<option value="${s}">${s}</option>`).join('');
+
+        // My Attendance Card
+        const attBox = document.getElementById('t-my-attendance-box');
+        if (td.todayAttendance) {
+          const ap = td.todayAttendance.approvalStatus || 'Pending';
+          const badgeClass = ap === 'Approved' ? 'badge-success' : ap === 'Rejected' ? 'badge-danger' : 'badge-warning';
+          attBox.innerHTML = `
+            <div style="text-align:center; padding:8px 0;">
+              <div style="font-size:0.84rem; color:#64748b; margin-bottom:6px;">Status-kaaga Maanta:</div>
+              <div class="badge ${badgeClass}" style="padding:7px 18px; font-size:0.92rem;">
+                <i class="fas ${ap === 'Approved' ? 'fa-check-circle' : 'fa-clock'}"></i> ${ap}
+              </div>
+              <div style="margin-top:12px; font-size:0.88rem; color:#1e293b;">
+                <strong>Waqtiga:</strong> ${td.todayAttendance.time || 'N/A'}
+              </div>
+            </div>`;
+        } else {
+          attBox.innerHTML = `
+            <div style="text-align:center; padding:6px 0;">
+              <div style="font-size:0.84rem; color:#64748b; margin-bottom:10px;">Weli maadan is xaadirin maanta</div>
+              <button type="button" onclick="submitTeacherCheckIn()" style="width:100%; padding:11px; border-radius:12px; background:linear-gradient(135deg,#22c55e,#16a34a); color:white; border:none; font-weight:800; cursor:pointer; box-shadow:0 4px 10px rgba(34,197,94,0.25);">
+                <i class="fas fa-sign-in-alt"></i> Is Xaadiro Hadda (Check In Now)
+              </button>
+            </div>`;
+        }
+
+        // Professional & Contact Info Cards
+        document.getElementById('t-prof-role').innerText = td.role || 'teacher';
+        document.getElementById('t-prof-salary').innerText = `$${td.salary || '0'}`;
+        document.getElementById('t-prof-joined').innerText = td.joiningDate || 'N/A';
+        document.getElementById('t-prof-qual').innerText = td.qualification || 'N/A';
+
+        document.getElementById('t-cont-phone').innerText = td.phone || 'N/A';
+        document.getElementById('t-cont-email').innerText = td.email || 'N/A';
+        document.getElementById('t-cont-sex').innerText = td.sex || 'N/A';
+
+        // Subject & Class Tags
+        const subjTagsEl = document.getElementById('t-subjects-tags');
+        const asgSub = td.assignedSubjects || [];
+        subjTagsEl.innerHTML = asgSub.length > 0
+          ? asgSub.map(s => `<span class="tag-pill" style="background:#eef2ff; color:#4338ca; border:1px solid #c7d2fe;"><i class="fas fa-book"></i> ${s.name} (${s.level || 'All'})</span>`).join('')
+          : '<span class="list-sub">No subjects assigned.</span>';
+
+        const clsTagsEl = document.getElementById('t-classes-tags');
+        clsTagsEl.innerHTML = clsList.length > 0
+          ? clsList.map(c => `<span class="tag-pill" style="background:#fffbeb; color:#92400e; border:1px solid #fde68a;"><i class="fas fa-chalkboard"></i> ${c}</span>`).join('')
+          : '<span class="list-sub">No active classes.</span>';
+
+        // Full Schedule Table
+        const schedTbody = document.getElementById('t-timetable-tbody');
+        const schedRows = td.fullSchedule || [];
+        schedTbody.innerHTML = schedRows.length > 0
+          ? schedRows.map(r => `<tr><td><strong>${r.day}</strong></td><td>${r.time}</td><td>${r.className}</td><td>${r.subject}</td></tr>`).join('')
+          : '<tr><td colspan="4" style="text-align:center; color:#64748b;">Jadwal gaar ah laguma xirin weli.</td></tr>';
+
+      } catch (err) {
+        showToast('Cilad xogta macallinka', 'error');
+      }
+    }
+
+    function onTeacherClassSelectChange() {
+      document.getElementById('teacher-inline-attendance-area').innerHTML = '';
+      const cls = document.getElementById('teach-att-class')?.value || '';
+      const subSel = document.getElementById('teach-att-subject');
+      if (!subSel) return;
+      const lvl = getClassLevelMobile(cls);
+      const allowed = getExamAvailableSubjects(lvl, cls);
+      if (allowed.length > 0) {
+        const prev = subSel.value;
+        subSel.innerHTML = '<option value="">Dooro Maaddo...</option>' +
+          allowed.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+        if (prev && allowed.some(s => s.name === prev)) subSel.value = prev;
+        else if (cls && allowed.length === 1) subSel.value = allowed[0].name;
+      } else {
+        subSel.innerHTML = '<option value="">Maaddo fasalkan uma dhigtid</option>';
+      }
+    }
+
+    function startInlineTeacherAttendance() {
+      const cls = document.getElementById('teach-att-class').value;
+      if (!cls) {
+        showToast('Fadlan marka hore dooro Fasalka (Class)!', 'error');
+        return;
+      }
+      const allStudents = (currentDashboardData && currentDashboardData.students) || [];
+      const classStudents = allStudents.filter(s => s.class === cls);
+      const list = classStudents.length > 0 ? classStudents : allStudents;
+      const container = document.getElementById('teacher-inline-attendance-area');
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div style="padding:14px; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; color:#92400e; font-size:0.85rem; font-weight:600;">
+            Fasalka "${cls}" arday kuma jiro weli. Fadlan marka hore ka diiwaangeli nidaamka weyn.
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <div style="border:1.5px solid #e2e8f0; border-radius:12px; padding:14px; background:#f8fafc;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="color:#0f172a; font-size:0.9rem;">Liiska Ardayda: ${cls} (${list.length} Arday)</strong>
+            <button type="button" class="btn-secondary-outline" style="padding:4px 10px; font-size:0.75rem;" onclick="markAllInlinePresent()">✓ Dhammaan Present</button>
+          </div>
+          <div style="max-height:260px; overflow-y:auto;">
+            ${list.map((s, idx) => `
+              <div class="list-item" style="background:white;">
+                <div>
+                  <div class="list-name">${idx + 1}. ${s.name}</div>
+                  <div class="list-sub">Roll: ${s.rollNo || s.id} • ${s.class}</div>
+                </div>
+                <select class="inline-att-select form-input" data-id="${s.id}" style="width:120px; padding:6px 8px; font-size:0.82rem;">
+                  <option value="Present">Present (P)</option>
+                  <option value="Absent">Absent (A)</option>
+                  <option value="Late">Late (L)</option>
+                </select>
+              </div>
+            `).join('')}
+          </div>
+          <button type="button" class="btn-primary" style="margin-top:12px; background:linear-gradient(135deg,#16a34a,#15803d);" onclick="saveInlineTeacherAttendance()">
+            <i class="fas fa-save"></i> Kaydi Xaadirinta &amp; Casharka
+          </button>
+        </div>
+      `;
+    }
+
+    function markAllInlinePresent() {
+      document.querySelectorAll('.inline-att-select').forEach(s => { s.value = 'Present'; });
+    }
+
+    async function saveInlineTeacherAttendance() {
+      const classID = document.getElementById('teach-att-class').value;
+      const subject = document.getElementById('teach-att-subject').value || 'General';
+      const period = document.getElementById('teach-att-period').value || '';
+      const time = document.getElementById('teach-att-time').value || '';
+      const lessonTitle = document.getElementById('teach-lesson-title').value.trim();
+
+      const records = Array.from(document.querySelectorAll('.inline-att-select')).map(sel => ({
+        studentID: sel.dataset.id,
+        status: sel.value
+      }));
+      if (records.length === 0) return;
+
+      try {
+        const resp = await mobileFetch('/mobile/attendance/save', {
+          method: 'POST',
+          body: JSON.stringify({ classID, subject, period, time, lessonTitle, records })
+        });
+        const data = await resp.json();
+        if (data.success) {
+          showToast(`✅ ${data.message}`, 'success');
+          document.getElementById('teach-lesson-title').value = '';
+          document.getElementById('teacher-inline-attendance-area').innerHTML = '';
+        } else {
+          showToast(data.error || 'Kaydintu way fashilantay', 'error');
+        }
+      } catch (err) {
+        showToast('Error: ' + err.message, 'error');
+      }
+    }
+
+    async function submitTeacherCheckIn() {
+      try {
+        const resp = await mobileFetch('/mobile/teacher/check-in', {
+          method: 'POST',
+          body: JSON.stringify({ schoolID: currentUser.schoolID })
+        });
+        const data = await resp.json();
+        if (data.success) {
+          showToast(`✅ ${data.message}`, 'success');
+          loadTeacherDashboard();
+        } else {
+          showToast(data.error || 'Check-in failed', 'error');
+        }
+      } catch (e) {
+        showToast('Connection error: ' + e.message, 'error');
+      }
+    }
+
+    /* ─── 2. STUDENT DASHBOARD ─── */
+    async function loadStudentDashboard() {
+      try {
+        const resp = await mobileFetch('/mobile/student/dashboard-data');
+        const data = await resp.json();
+        if (!resp.ok || !data.success) return;
+        currentDashboardData = data;
+
+        const info = data.studentInfo || {};
+        const name = info.name || currentUser.fullName || 'Arday';
+        document.getElementById('s-welcome-title').innerText = `Ku soo dhawaaw, ${name}!`;
+        document.getElementById('s-class-roll').innerText = `${info.class || '-'} | Roll: ${info.rollNo || '-'}`;
+        document.getElementById('s-hero-date').innerText = formatTodayLong();
+        document.getElementById('s-hero-avatar').innerText = getInitials(name);
+
+        const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+        setTxt('s-info-name', info.name || '-');
+        setTxt('s-info-roll', info.rollNo || info.id || '-');
+        setTxt('s-info-class', `${info.class || '-'}${info.section ? ' (' + info.section + ')' : ''}`);
+        setTxt('s-info-phone', `${info.gender || '-'} • ${info.phone || '-'}`);
+        setTxt('s-info-parent', `${info.parentName || '-'} ${info.parentPhone ? '(' + info.parentPhone + ')' : ''}`);
+
+        document.getElementById('s-att-pct').innerText = `${data.attendance ? data.attendance.percentage : 100}%`;
+        document.getElementById('s-avg-grade').innerText = `${data.averageGrade || 0}%`;
+
+        const fees = data.fees || {};
+        document.getElementById('s-fee-due').innerText = `$${fees.balance || 0}`;
+        document.getElementById('s-fee-due-row').innerText = `$${fees.balance || 0}`;
+        document.getElementById('s-fee-total').innerText = `$${fees.totalAmount || 0}`;
+        document.getElementById('s-fee-paid').innerText = `$${fees.paidAmount || 0}`;
+        document.getElementById('s-fee-badge').innerText = fees.status || 'N/A';
+        document.getElementById('s-fee-badge').className = `badge ${fees.status === 'Paid' ? 'badge-success' : 'badge-warning'}`;
+
+        const feeBreakEl = document.getElementById('s-fee-breakdown-list');
+        if (feeBreakEl) {
+          const fb = data.feeBreakdown || data.paymentHistory || [];
+          feeBreakEl.innerHTML = fb.length > 0 ? fb.slice(0, 6).map(item => `
+            <div class="list-item">
+              <div class="list-info">
+                <div class="list-name">${item.monthLabel || item.receiptNo || 'Payment'}</div>
+                <div class="list-sub">${item.paymentDate || item.date || ''} • ${item.paymentMethod || item.method || ''}</div>
+              </div>
+              <span class="badge ${item.status === 'Paid' || !item.status ? 'badge-success' : 'badge-warning'}">$${item.amountPaid ?? item.amount ?? 0}</span>
+            </div>`).join('') : '';
+        }
+
+        const sAnnEl = document.getElementById('s-announcements-list');
+        if (sAnnEl) {
+          const anns = data.announcements || [];
+          sAnnEl.innerHTML = anns.length > 0 ? anns.slice(0, 5).map(a => `
+            <div class="list-item">
+              <div class="list-info">
+                <div class="list-name">${a.title}</div>
+                <div class="list-sub">${a.content || ''}</div>
+              </div>
+              <span class="badge badge-info">${(a.createdAt || '').slice(0, 10)}</span>
+            </div>`).join('') : '<div class="list-sub">Ma jiraan ogeysiisyo cusub.</div>';
+        }
+
+        const hist = (data.attendance && data.attendance.history) || [];
+        document.getElementById('s-attendance-history').innerHTML = hist.length > 0 ? hist.map(h => `
+          <div class="list-item">
+            <div class="list-info"><div class="list-name">${h.date}</div><div class="list-sub">${h.subject || 'General'}</div></div>
+            <span class="badge ${h.isPresent ? 'badge-success' : 'badge-danger'}">${h.status}</span>
+          </div>`).join('') : '<div class="list-sub">Ma jiro diiwaan xaadirin weli.</div>';
+
+        const results = data.academicResults || [];
+        document.getElementById('s-results-list').innerHTML = results.length > 0 ? results.map(r => `
+          <div class="list-item">
+            <div class="list-info"><div class="list-name">${r.subject}</div><div class="list-sub">${r.examName}</div></div>
+            <span class="badge ${r.percentage >= 80 ? 'badge-success' : 'badge-info'}">${r.marks} / ${r.maxMarks} (${r.percentage}%)</span>
+          </div>`).join('') : '<div class="list-sub">Ma jiraan natiijooyin imtixaan weli.</div>';
+
+        const asgns = data.assignments || [];
+        document.getElementById('s-assignments-list').innerHTML = asgns.length > 0 ? asgns.map(a => `
+          <div class="list-item">
+            <div class="list-info"><div class="list-name">${a.title}</div><div class="list-sub">${a.subject} • ${a.dueDate || ''}</div></div>
+            <span class="badge badge-warning">Homework</span>
+          </div>`).join('') : '<div class="list-sub">Ma jiraan homeworks furan weli.</div>';
+      } catch (err) {
+        showToast('Cilad xogta ardayga', 'error');
+      }
+    }
+
+    /* ─── 3. PARENT DASHBOARD ─── */
+    async function loadParentDashboard(childId = null) {
+      const url = childId ? `/mobile/parent/dashboard-data?childID=${encodeURIComponent(childId)}` : `/mobile/parent/dashboard-data`;
+      try {
+        const resp = await mobileFetch(url);
+        const data = await resp.json();
+        if (!resp.ok || !data.success) return;
+        currentDashboardData = data;
+
+        const name = currentUser.fullName || 'Waalidka';
+        document.getElementById('p-welcome-title').innerText = `Ku soo dhawaaw, ${name}!`;
+        document.getElementById('p-phone').innerText = `Phone: ${(currentUser.parentInfo && currentUser.parentInfo.phone) || '-'}`;
+        document.getElementById('p-hero-avatar').innerText = getInitials(name);
+
+        const children = data.allChildren || [];
+        const active = data.activeChild || children[0] || {};
+        document.getElementById('p-children-pills').innerHTML = children.length > 0 ? children.map(c => `
+          <div class="role-pill ${String(c.id) === String(active.id) ? 'active' : ''}" onclick="loadParentDashboard('${c.id}')">
+            <i class="fas fa-user-graduate"></i> ${c.name} (${c.class})
+          </div>`).join('') : '<span style="opacity:0.85; font-size:0.85rem;">Ma jiro arday ku xiran</span>';
+
+        document.getElementById('p-child-att').innerText = `${data.attendance ? data.attendance.percentage : 0}%`;
+        document.getElementById('p-child-grade').innerText = `${data.averageGrade || 0}%`;
+        document.getElementById('p-teacher-remark').innerText = data.reportCard ? data.reportCard.teacherRemark : 'Ardaygu waa dadaal badan yahay!';
+
+        const fees = data.fees || {};
+        document.getElementById('p-fee-due').innerText = `$${fees.balance || 0}`;
+        document.getElementById('p-fee-total').innerText = `$${fees.totalAmount || 0}`;
+        document.getElementById('p-fee-paid').innerText = `$${fees.paidAmount || 0}`;
+        document.getElementById('p-fee-badge').innerText = fees.status || 'N/A';
+        document.getElementById('p-fee-badge').className = `badge ${fees.status === 'Paid' ? 'badge-success' : 'badge-warning'}`;
+
+        const hist = (data.attendance && data.attendance.history) || [];
+        document.getElementById('p-attendance-history').innerHTML = hist.length > 0 ? hist.map(h => `
+          <div class="list-item">
+            <div class="list-info"><div class="list-name">${h.date}</div><div class="list-sub">${h.subject || 'General'}</div></div>
+            <span class="badge ${h.isPresent ? 'badge-success' : 'badge-danger'}">${h.status}</span>
+          </div>`).join('') : '<div class="list-sub">Ma jiro diiwaan xaadirin.</div>';
+
+        const results = data.academicResults || [];
+        document.getElementById('p-results-list').innerHTML = results.length > 0 ? results.map(r => `
+          <div class="list-item">
+            <div class="list-info"><div class="list-name">${r.subject}</div><div class="list-sub">${r.examName}</div></div>
+            <span class="badge ${r.percentage >= 80 ? 'badge-success' : 'badge-info'}">${r.marks}/${r.maxMarks} (${r.percentage}%)</span>
+          </div>`).join('') : '<div class="list-sub">Ma jiraan natiijooyin weli.</div>';
+
+        const payments = data.paymentHistory || [];
+        document.getElementById('p-payments-list').innerHTML = payments.length > 0 ? payments.map(p => `
+          <div class="list-item">
+            <div class="list-info"><div class="list-name">Receipt: ${p.receiptNo}</div><div class="list-sub">${p.date} • ${p.method}</div></div>
+            <span class="badge badge-success">$${p.amount}</span>
+          </div>`).join('') : '<div class="list-sub">Ma jiraan risiidhadii hore.</div>';
+      } catch (err) {
+        showToast('Cilad xogta waalidka', 'error');
+      }
+    }
+
+    /* ─── 4. ADMIN / HQ DASHBOARD ─── */
+    function renderAdminStudentsList(list) {
+      const container = document.getElementById('a-students-list');
+      if (!container) return;
+      container.innerHTML = list.length > 0 ? list.slice(0, 40).map(s => `
+        <div class="list-item">
+          <div class="list-avatar" style="background:#eef2ff; color:#4f46e5;">${getInitials(s.name)}</div>
+          <div class="list-info">
+            <div class="list-name">${s.name}</div>
+            <div class="list-sub">${s.class} • Roll: ${s.rollNo || s.id}</div>
+          </div>
+          <span class="badge ${s.status === 'Active' ? 'badge-success' : 'badge-warning'}">${s.status || 'Active'}</span>
+        </div>`).join('') : '<div class="list-sub">Ma jiraan arday diiwaangashan dugsigan.</div>';
+    }
+
+    function filterAdminStudents(queryStr) {
+      const list = (currentDashboardData && currentDashboardData.students) || [];
+      const q = (queryStr || '').trim().toLowerCase();
+      const filtered = !q ? list : list.filter(s =>
+        (s.name && s.name.toLowerCase().includes(q)) ||
+        (s.rollNo && String(s.rollNo).toLowerCase().includes(q)) ||
+        (s.class && s.class.toLowerCase().includes(q))
+      );
+      renderAdminStudentsList(filtered);
+    }
+
+    async function loadAdminDashboard() {
+      try {
+        const resp = await mobileFetch('/mobile/admin/dashboard-data');
+        const data = await resp.json();
+        if (!resp.ok || !data.success) return;
+
+        currentDashboardData = data;
+        const name = currentUser.fullName || 'School Admin';
+        document.getElementById('a-welcome-title').innerText = `Ku soo dhawaaw, ${name}!`;
+        document.getElementById('a-role').innerText = data.isHQ
+          ? `${currentUser.userRole} | Enterprise HQ Control`
+          : `${currentUser.schoolName || 'School'} | ID: ${currentUser.schoolCode || currentUser.schoolID}`;
+        document.getElementById('a-hero-date').innerText = formatTodayLong();
+        document.getElementById('a-hero-avatar').innerText = getInitials(name);
+
+        const stats = data.stats || {};
+        document.getElementById('a-stat-students').innerText = stats.totalStudents || 0;
+        document.getElementById('a-stat-teachers').innerText = stats.totalTeachers || 0;
+
+        const schoolsCard = document.getElementById('a-schools-card');
+        const listsGrid = document.getElementById('a-school-lists-grid');
+
+        if (data.isHQ) {
+          schoolsCard.classList.remove('hidden');
+          listsGrid.classList.add('hidden');
+          document.getElementById('a-stat-lbl-3').innerText = 'Dugsiyada';
+          document.getElementById('a-stat-3').innerText = stats.totalSchools || 0;
+          document.getElementById('a-schools-count').innerText = `${(data.schools || []).length} Schools`;
+          document.getElementById('a-schools-list').innerHTML = (data.schools || []).map(s => `
+            <div class="list-item">
+              <div class="list-info"><div class="list-name">${s.name}</div><div class="list-sub">${s.code} • ${s.studentCount} Arday • ${s.staffCount} Shaqaale</div></div>
+              <span class="badge badge-success">${s.status}</span>
+            </div>`).join('');
+        } else {
+          schoolsCard.classList.add('hidden');
+          listsGrid.classList.remove('hidden');
+          document.getElementById('a-stat-lbl-3').innerText = 'Lacagta La Ururiyey';
+          document.getElementById('a-stat-3').innerText = `$${stats.totalCollected || 0}`;
+
+          const stList = data.students || [];
+          document.getElementById('a-students-count').innerText = `${stats.totalStudents || stList.length}`;
+          renderAdminStudentsList(stList);
+
+          const sfList = data.staff || [];
+          document.getElementById('a-staff-count').innerText = `${stats.totalTeachers || sfList.length}`;
+          document.getElementById('a-staff-list').innerHTML = sfList.length > 0 ? sfList.slice(0, 40).map(st => `
+            <div class="list-item">
+              <div class="list-info"><div class="list-name">${st.name}</div><div class="list-sub">${st.role || 'Staff'} • ${st.phone || st.contact || ''}</div></div>
+              <span class="badge badge-info">${st.specialization || st.role || 'Active'}</span>
+            </div>`).join('') : '<div class="list-sub">Ma jiraan shaqaale diiwaangashan.</div>';
+        }
+      } catch (err) {
+        showToast('Cilad xogta maamulka', 'error');
+      }
+    }
+
+    /* ─── EXAM & HOMEWORK MODALS ─── */
+    function populateTeacherModalSelects(classSelId, subjSelId) {
+      const td = currentDashboardData || {};
+      const classes = (td.assignedClasses && td.assignedClasses.length)
+        ? td.assignedClasses : (td.classes || []).map(c => c.name || c).filter(Boolean);
+      const subjects = (td.subjects && td.subjects.length)
+        ? td.subjects : [];
+      const cSel = document.getElementById(classSelId);
+      const sSel = document.getElementById(subjSelId);
+      if (cSel) cSel.innerHTML = classes.length > 0
+        ? classes.map(c => `<option value="${c}">${c}</option>`).join('')
+        : '<option value="">Fasal laguma qoondeyn</option>';
+      if (sSel) sSel.innerHTML = subjects.length > 0
+        ? subjects.map(s => `<option value="${s}">${s}</option>`).join('')
+        : '<option value="">Maaddo laguma qoondeyn</option>';
+    }
+
+    function renderExamEntryStudents() {
+      const cls = document.getElementById('exam-class-input')?.value || '';
+      const maxM = Number(document.getElementById('exam-max-input')?.value || 100);
+      const allStudents = (currentDashboardData && currentDashboardData.students) || [];
+      const filtered = cls ? allStudents.filter(s => s.class === cls) : allStudents;
+      const container = document.getElementById('exam-students-inputs');
+      container.innerHTML = filtered.length > 0 ? filtered.map(s => `
+        <div class="list-item" style="background:white;">
+          <span class="list-name" style="flex:1;">${s.name}</span>
+          <input type="number" class="exam-mark-input form-input" data-id="${s.id}" min="0" max="${maxM}" placeholder="0-${maxM}" style="width:90px; padding:6px; text-align:center;">
+        </div>`).join('') : '<div class="list-sub">Arday kuma jiro fasalkan.</div>';
+    }
+
+    function openExamModal() {
+      populateTeacherModalSelects('exam-class-input', 'exam-subject-input');
+      renderExamEntryStudents();
+      document.getElementById('exam-modal').classList.add('active');
+    }
+
+    async function submitExamResults(e) {
+      e.preventDefault();
+      const examName = document.getElementById('exam-name-input').value;
+      const subject = document.getElementById('exam-subject-input').value;
+      const className = document.getElementById('exam-class-input').value;
+      const maxMarks = Number(document.getElementById('exam-max-input').value || 100);
+      const records = Array.from(document.querySelectorAll('.exam-mark-input'))
+        .filter(inp => inp.value !== '')
+        .map(inp => ({ studentId: inp.dataset.id, marks: Number(inp.value) }));
+
+      if (records.length === 0) {
+        showToast('Fadlan gali dhibcaha ugu yaraan hal arday!', 'error');
+        return;
+      }
+
+      try {
+        const resp = await mobileFetch('/mobile/results/upload', {
+          method: 'POST',
+          body: JSON.stringify({ examData: { className, examName, subject, maxMarks, records } })
+        });
+        const data = await resp.json();
+        if (data.success) {
+          showToast(`✅ ${data.message}`, 'success');
+          closeModals();
+        } else {
+          showToast(data.error || 'Kaydintu way fashilantay', 'error');
+        }
+      } catch (err) {
+        showToast('Error: ' + err.message, 'error');
+      }
+    }
+
+    function openAssignmentModal() {
+      populateTeacherModalSelects('asgn-class-input', 'asgn-subject-input');
+      document.getElementById('assignment-modal').classList.add('active');
+    }
+
+    async function submitAssignment(e) {
+      e.preventDefault();
+      const title = document.getElementById('asgn-title-input').value;
+      const className = document.getElementById('asgn-class-input').value;
+      const subject = document.getElementById('asgn-subject-input').value;
+      const description = document.getElementById('asgn-desc-input').value;
+      try {
+        const resp = await mobileFetch('/mobile/assignments/save', {
+          method: 'POST',
+          body: JSON.stringify({ title, className, subject, description })
+        });
+        const data = await resp.json();
+        if (data.success) {
+          showToast(`✅ ${data.message}`, 'success');
+          closeModals();
+          document.getElementById('asgn-title-input').value = '';
+          document.getElementById('asgn-desc-input').value = '';
+        } else {
+          showToast(data.error || 'Homework publish failed', 'error');
+        }
+      } catch (err) {
+        showToast('Error: ' + err.message, 'error');
+      }
+    }
+
+    function closeModals() {
+      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+    }
+
+    function refreshCurrentDashboard() {
+      if (currentUser) {
+        showToast('Cusboonaysiinayaa xogta dugsiga...', 'info');
+        renderDashboard();
+      } else {
+        loadRegisteredSchoolsForLogin();
+      }
+    }
+
+    function calcInlineLetterGrade(marks, maxM) {
+      if (marks === '' || marks === null || isNaN(Number(marks))) return '-';
+      const pct = maxM > 0 ? (Number(marks) / maxM) * 100 : 0;
+      if (pct >= 90) return 'A+';
+      if (pct >= 80) return 'A';
+      if (pct >= 70) return 'B';
+      if (pct >= 60) return 'C';
+      if (pct >= 50) return 'D';
+      return 'F';
+    }
+
+    function renderStudentsSection() {
+      const td = currentDashboardData || {};
+      const allStudents = td.students || [];
+      const assignedCls = td.assignedClasses && td.assignedClasses.length ? td.assignedClasses : (td.classes || []).map(c => c.name || c);
+      const classSel = document.getElementById('st-class-filter');
+      if (classSel && classSel.options.length <= 1) {
+        const clsOpts = [...new Set([...assignedCls, ...allStudents.map(s => s.class).filter(Boolean)])];
+        classSel.innerHTML = '<option value="">Dhammaan Fasalada (' + clsOpts.length + ')</option>' +
+          clsOpts.map(c => `<option value="${c}">${c}</option>`).join('');
+      }
+      const q = (document.getElementById('st-search-input')?.value || '').trim().toLowerCase();
+      const clsFilter = classSel?.value || '';
+
+      const filtered = allStudents.filter(s => {
+        if (clsFilter && s.class !== clsFilter) return false;
+        if (!q) return true;
+        return (s.name || '').toLowerCase().includes(q) ||
+               String(s.rollNo || '').toLowerCase().includes(q) ||
+               String(s.phone || s.parentPhone || '').toLowerCase().includes(q) ||
+               (s.class || '').toLowerCase().includes(q);
+      });
+
+      const pill = document.getElementById('st-total-pill');
+      if (pill) pill.innerText = `${filtered.length} Arday`;
+      const tbody = document.getElementById('st-view-tbody');
+      if (!tbody) return;
+
+      tbody.innerHTML = filtered.length > 0 ? filtered.map((s, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${s.name || 'Student'}</strong></td>
+          <td><span class="badge badge-info">${s.rollNo || s.id}</span></td>
+          <td>${s.class || '-'}${s.section ? ' (' + s.section + ')' : ''}</td>
+          <td>${s.gender || 'N/A'}</td>
+          <td>${s.phone || s.parentPhone || 'N/A'}</td>
+          <td><span class="badge ${(s.status || 'Active') === 'Active' ? 'badge-success' : 'badge-warning'}">${s.status || 'Active'}</span></td>
+          <td>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" onclick="quickJumpStudentAction('attendance', '${(s.class || '').replace(/'/g, "\\'")}')" style="padding:5px 9px; border-radius:7px; border:none; background:#eef2ff; color:#4338ca; font-weight:700; font-size:0.74rem; cursor:pointer;">Xaadirin</button>
+              <button type="button" onclick="quickJumpStudentAction('results', '${(s.class || '').replace(/'/g, "\\'")}')" style="padding:5px 9px; border-radius:7px; border:none; background:#ecfdf5; color:#047857; font-weight:700; font-size:0.74rem; cursor:pointer;">Natiijo</button>
+            </div>
+          </td>
+        </tr>`).join('')
+        : `<tr><td colspan="8" style="text-align:center; padding:26px; color:#64748b;">Ma jiraan arday diiwaangashan ${clsFilter ? 'fasalka "' + clsFilter + '"' : 'dugsigan'} weli.</td></tr>`;
+    }
+
+    function quickJumpStudentAction(target, className) {
+      if (target === 'attendance') {
+        switchNav('attendance');
+        const clsEl = document.getElementById('teach-att-class');
+        if (clsEl && className) { clsEl.value = className; onTeacherClassSelectChange(); }
+      } else if (target === 'results') {
+        if (className) {
+          resLevelFilter = getClassLevelMobile(className);
+        }
+        switchNav('results');
+        updateExamLevelButtonStyles(resLevelFilter);
+        populateExamFilterSelects();
+        const clsEl = document.getElementById('res-page-class');
+        if (clsEl && className && Array.from(clsEl.options).some(o => o.value === className)) {
+          clsEl.value = className;
+          onExamClassFilterChange();
+        } else {
+          renderExamManagementBody();
+        }
+      }
+    }
+
+    function switchTimetableTab(tabName) {
+      ['today', 'week', 'history'].forEach(t => {
+        document.getElementById(`tt-tab-${t}`)?.classList.toggle('active', t === tabName);
+        document.getElementById(`tt-panel-${t}`)?.classList.toggle('hidden', t !== tabName);
+      });
+    }
+
+    function renderTimetableSection() {
+      const role = currentUser?.userRole;
+      const td = currentDashboardData || {};
+      const dayMap = ['Axad', 'Isniin', 'Talaado', 'Arbaco', 'Khamiis', 'Jimco', 'Sabti'];
+      const todayDayName = dayMap[new Date().getDay()] || 'Sabti';
+      const todayIso = new Date().toISOString().split('T')[0];
+
+      document.getElementById('tt-view-heading').innerText = role === 'Teacher' ? 'Jadwalkaaga Maanta & Toddobaadka' : 'Jadwalka Waxbarashada (Timetable)';
+      document.getElementById('tt-view-sub').innerText = `${currentUser?.fullName || ''} | ${todayDayName}, ${todayIso}`;
+
+      const fullSched = td.fullSchedule || [];
+      const todayEntries = fullSched.filter(r => {
+        const d = (r.day || '').trim().toLowerCase();
+        return d === todayDayName.toLowerCase() || d === 'maalin walba' || d === 'all';
+      });
+      document.getElementById('tt-today-count-badge').innerText = todayEntries.length;
+      document.getElementById('tt-tab-today-n').innerText = todayEntries.length;
+
+      const diaries = td.diaries || td.assignments || [];
+      document.getElementById('tt-tab-hist-n').innerText = diaries.length;
+
+      // Today panel
+      const todayPanel = document.getElementById('tt-panel-today');
+      if (todayEntries.length > 0) {
+        todayPanel.innerHTML = todayEntries.map(r => `
+          <div class="list-item" style="background:#f8fafc; border-left:4px solid #4f46e5;">
+            <div class="list-info">
+              <div class="list-name">${r.subject} — ${r.className}</div>
+              <div class="list-sub"><i class="fas fa-clock"></i> ${r.time} • <i class="fas fa-door-open"></i> ${r.room || 'Qolka'}</div>
+            </div>
+            ${role === 'Teacher' ? `<button type="button" onclick="quickJumpStudentAction('attendance', '${(r.className || '').replace(/'/g, "\\'")}')" style="padding:7px 12px; border-radius:8px; background:#4f46e5; color:white; border:none; font-weight:700; font-size:0.78rem; cursor:pointer;">Bilow Xaadirinta</button>` : ''}
+          </div>`).join('');
+      } else {
+        const clsTags = (td.assignedClasses || []).map(c => `<span class="tag-pill" style="background:#fffbeb; color:#92400e; border:1px solid #fde68a;">${c}</span>`).join('');
+        todayPanel.innerHTML = `
+          <div style="text-align:center; padding:22px; background:#f8fafc; border-radius:12px; border:1px dashed #cbd5e1;">
+            <div style="font-size:1rem; font-weight:800; color:#334155; margin-bottom:6px;">Maanta (${todayDayName}) xiisad jadwal ah laguma qorin</div>
+            <div style="font-size:0.84rem; color:#64748b; margin-bottom:12px;">Fasalada aad dhigto:</div>
+            <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">${clsTags || '<span class="list-sub">Weli fasal laguma xirin</span>'}</div>
+          </div>`;
+      }
+
+      // Week panel
+      const weekPanel = document.getElementById('tt-panel-week');
+      weekPanel.innerHTML = fullSched.length > 0 ? `
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead><tr><th>Maalinta</th><th>Saacadda</th><th>Fasalka</th><th>Maaddada</th><th>Qolka</th></tr></thead>
+            <tbody>${fullSched.map(r => `<tr><td><strong>${r.day}</strong></td><td>${r.time}</td><td>${r.className}</td><td>${r.subject}</td><td>${r.room || '-'}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>` : '<div class="list-sub" style="text-align:center; padding:20px;">Jadwalka toddobaadka weli ma buuxin maamulka dugsiga.</div>';
+
+      // History panel (past diaries)
+      const histPanel = document.getElementById('tt-panel-history');
+      histPanel.innerHTML = diaries.length > 0 ? `
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead><tr><th>Taariikhda</th><th>Fasalka</th><th>Maaddada</th><th>Xiisadda</th><th>Cinwaanka Casharka</th></tr></thead>
+            <tbody>${diaries.map(d => `<tr><td>${d.date || '-'}</td><td>${d.className || '-'}</td><td>${d.subject || '-'}</td><td>${d.period || '-'}</td><td><strong>${d.lessonTitle || d.title || '-'}</strong></td></tr>`).join('')}</tbody>
+          </table>
+        </div>` : '<div class="list-sub" style="text-align:center; padding:20px;">Ma jiro diiwaan casharro hore weli.</div>';
+    }
+
+    let resLevelFilter = 'Primary';
+    let resModeTab = 'entry';
+
+    function getClassLevelMobile(className) {
+      const td = currentDashboardData || {};
+      const cName = String(className || '').trim();
+      const cLow = cName.toLowerCase();
+      const meta = (td.classesMeta || td.classes || []).find(c => c && (c.name || c) && String(c.name || c).trim().toLowerCase() === cLow);
+      if (meta && typeof meta === 'object' && meta.level) {
+        const lv = String(meta.level).trim().toLowerCase();
+        if (lv.includes('sec')) return 'Secondary';
+        if (lv.includes('pri')) return 'Primary';
+      }
+      if (cLow.startsWith('form') || cLow.includes('secondary')) return 'Secondary';
+      return 'Primary';
+    }
+
+    function updateExamLevelButtonStyles(lvl) {
+      const pBtn = document.getElementById('res-lvl-primary');
+      const sBtn = document.getElementById('res-lvl-secondary');
+      if (pBtn) {
+        pBtn.classList.toggle('active', lvl === 'Primary');
+        pBtn.style.background = lvl === 'Primary' ? '#4f46e5' : 'transparent';
+        pBtn.style.color = lvl === 'Primary' ? '#ffffff' : '#4f46e5';
+        pBtn.setAttribute('aria-pressed', lvl === 'Primary' ? 'true' : 'false');
+      }
+      if (sBtn) {
+        sBtn.classList.toggle('active', lvl === 'Secondary');
+        sBtn.style.background = lvl === 'Secondary' ? '#4f46e5' : 'transparent';
+        sBtn.style.color = lvl === 'Secondary' ? '#ffffff' : '#4f46e5';
+        sBtn.setAttribute('aria-pressed', lvl === 'Secondary' ? 'true' : 'false');
+      }
+    }
+
+    function getExamAvailableClassesForLevel(level) {
+      const td = currentDashboardData || {};
+      const isTeacher = currentUser?.userRole === 'Teacher';
+      const rawClasses = isTeacher
+        ? (Array.isArray(td.assignedClasses) ? td.assignedClasses : [])
+        : (Array.isArray(td.classes) ? td.classes.map(c => c.name || c).filter(Boolean) : []);
+      const seen = new Set();
+      return rawClasses
+        .map(c => String(c || '').trim())
+        .filter(c => {
+          if (!c) return false;
+          const low = c.toLowerCase();
+          if (seen.has(low)) return false;
+          seen.add(low);
+          return getClassLevelMobile(c) === level;
+        });
+    }
+
+    function getExamAvailableSubjects(level, selectedClassName) {
+      const td = currentDashboardData || {};
+      const isTeacher = currentUser?.userRole === 'Teacher';
+      let targetLevel = level || resLevelFilter;
+      const clsClean = String(selectedClassName || '').trim();
+      if (clsClean) {
+        targetLevel = getClassLevelMobile(clsClean);
+      }
+
+      const rawSubsList = Array.isArray(td.subjectsList) ? td.subjectsList : [];
+
+      if (!isTeacher) {
+        return rawSubsList
+          .filter(s => s && s.name && ((s.level || 'Both') === targetLevel || s.level === 'Both'))
+          .map(s => ({ id: String(s.id ?? s.name), name: String(s.name).trim(), level: s.level || 'Both' }));
+      }
+
+      // TEACHER STRICT SCOPING:
+      // 1. Teacher must actually teach classes in targetLevel
+      const classesInLevel = getExamAvailableClassesForLevel(targetLevel);
+      if (classesInLevel.length === 0) return [];
+
+      const tNameL = String(td.name || currentUser?.fullName || '').trim().toLowerCase();
+      const classSetL = new Set(classesInLevel.map(c => c.toLowerCase()));
+      const selectedClassL = clsClean.toLowerCase();
+
+      // Build map: lower(className) -> Set(lower(subjectName)) from explicit teacherAssignments & timetable
+      const teacherAsgns = Array.isArray(td.teacherAssignments) ? td.teacherAssignments : [];
+      const timetableAsgns = Array.isArray(td.timetableAssignments) ? td.timetableAssignments
+        : (Array.isArray(td.fullSchedule) ? td.fullSchedule.map(r => ({ className: r.className, subjectName: r.subject })) : []);
+
+      const hasTeacherAssignments = teacherAsgns.length > 0;
+      const byClassMap = new Map();
+      const addPair = (cName, sName) => {
+        const cL = String(cName || '').trim().toLowerCase();
+        const sClean = String(sName || '').trim();
+        if (!cL || !sClean || !classSetL.has(cL)) return;
+        if (!byClassMap.has(cL)) byClassMap.set(cL, new Set());
+        byClassMap.get(cL).add(sClean.toLowerCase());
+      };
+
+      teacherAsgns.forEach(a => addPair(a.className, a.subjectName));
+      timetableAsgns.forEach(a => addPair(a.className, a.subjectName));
+
+      // Collect candidate subject objects owned by this teacher (or already scoped by backend)
+      const bySubKey = new Map();
+      rawSubsList.forEach(s => {
+        if (!s || !s.name) return;
+        if (s.teacher && tNameL && String(s.teacher).trim().toLowerCase() !== tNameL) return;
+        const clean = String(s.name).trim();
+        bySubKey.set(clean.toLowerCase(), {
+          id: String(s.id ?? clean),
+          name: clean,
+          level: s.level || 'Both'
+        });
+      });
+      // Ensure subjects present in teacherAssignments/timetableAssignments exist as selectable options too
+      [...teacherAsgns, ...timetableAsgns].forEach(a => {
+        const sClean = String(a.subjectName || '').trim();
+        const cClean = String(a.className || '').trim();
+        if (!sClean || !cClean || !classSetL.has(cClean.toLowerCase())) return;
+        const k = sClean.toLowerCase();
+        if (!bySubKey.has(k)) {
+          bySubKey.set(k, { id: sClean, name: sClean, level: targetLevel });
+        }
+      });
+
+      if (selectedClassL) {
+        const explicitForClass = byClassMap.get(selectedClassL);
+        if (explicitForClass && explicitForClass.size > 0) {
+          return Array.from(explicitForClass).map(k => bySubKey.get(k) || { id: k, name: k, level: targetLevel });
+        }
+        if (hasTeacherAssignments) {
+          // Teacher has explicit per-class assignments and none match this selected class
+          return [];
+        }
+        return Array.from(bySubKey.values()).filter(s => (s.level || 'Both') === targetLevel || s.level === 'Both');
+      }
+
+      // No class picked yet: show ONLY the union of subjects the teacher actually teaches across classesInLevel
+      if (byClassMap.size > 0) {
+        const unionKeys = new Set();
+        byClassMap.forEach(sSet => sSet.forEach(k => unionKeys.add(k)));
+        if (!hasTeacherAssignments) {
+          Array.from(bySubKey.values())
+            .filter(s => (s.level || 'Both') === targetLevel || s.level === 'Both')
+            .forEach(s => unionKeys.add(s.name.toLowerCase()));
+        }
+        return Array.from(unionKeys).map(k => bySubKey.get(k)).filter(Boolean);
+      }
+
+      if (hasTeacherAssignments) return [];
+      return Array.from(bySubKey.values()).filter(s => (s.level || 'Both') === targetLevel || s.level === 'Both');
+    }
+
+    function setExamLevelFilter(lvl) {
+      resLevelFilter = lvl;
+      updateExamLevelButtonStyles(lvl);
+      populateExamFilterSelects();
+      renderExamManagementBody();
+    }
+
+    function setExamModeTab(tab) {
+      resModeTab = tab;
+      const eBtn = document.getElementById('res-tab-entry');
+      const vBtn = document.getElementById('res-tab-view');
+      if (eBtn) {
+        eBtn.style.background = tab === 'entry' ? '#ffffff' : '#f1f5f9';
+        eBtn.style.color = tab === 'entry' ? '#0f172a' : '#475569';
+        eBtn.style.fontWeight = tab === 'entry' ? '700' : '600';
+      }
+      if (vBtn) {
+        vBtn.style.background = tab === 'view' ? '#ffffff' : '#f1f5f9';
+        vBtn.style.color = tab === 'view' ? '#0f172a' : '#475569';
+        vBtn.style.fontWeight = tab === 'view' ? '700' : '600';
+      }
+      renderExamManagementBody();
+    }
+
+    function getExamConfigsForClass(className) {
+      const td = currentDashboardData || {};
+      const cfgs = Array.isArray(td.examConfigs) ? td.examConfigs : [];
+      const found = cfgs.find(c => c.classId === className);
+      if (found && Array.isArray(found.exams) && found.exams.length > 0) return found.exams;
+      return [
+        { name: 'Monthly 1', maxMarks: 10 },
+        { name: 'Midterm', maxMarks: 40 },
+        { name: 'Monthly 2', maxMarks: 10 },
+        { name: 'Final', maxMarks: 40 }
+      ];
+    }
+
+    function populateExamFilterSelects() {
+      const isTeacher = currentUser?.userRole === 'Teacher';
+      const classOptions = getExamAvailableClassesForLevel(resLevelFilter);
+
+      const clsSel = document.getElementById('res-page-class');
+      const termSel = document.getElementById('res-page-exam');
+      const prevClass = clsSel ? clsSel.value : '';
+      if (clsSel) {
+        if (classOptions.length === 0) {
+          clsSel.innerHTML = `<option value="">-- Fasalada ${resLevelFilter} ${isTeacher ? 'uma dhigtid' : 'ma jiraan'} --</option>`;
+          clsSel.value = '';
+          clsSel.disabled = true;
+        } else {
+          clsSel.disabled = false;
+          clsSel.innerHTML = '<option value="">Select Class</option>' +
+            classOptions.map(c => `<option value="${c}">${c}</option>`).join('');
+          clsSel.value = classOptions.includes(prevClass) ? prevClass : '';
+        }
+      }
+
+      if (termSel) termSel.disabled = (isTeacher && classOptions.length === 0);
+      updateExamTermOptions(clsSel ? clsSel.value : '');
+      updateExamSubjectOptions(clsSel ? clsSel.value : '');
+    }
+
+    function updateExamTermOptions(className) {
+      const termSel = document.getElementById('res-page-exam');
+      if (!termSel) return;
+      const prevTerm = termSel.value;
+      const exams = getExamConfigsForClass(className);
+      const totalPossible = exams.reduce((sum, ex) => sum + Number(ex.maxMarks || 0), 0);
+      termSel.innerHTML = exams.map(ex => `<option value="${ex.name}">${ex.name} (${ex.maxMarks} Marks)</option>`).join('') +
+        `<option value="Total">Total (${totalPossible} Marks)</option>`;
+      if (prevTerm && (exams.some(ex => ex.name === prevTerm) || prevTerm === 'Total')) {
+        termSel.value = prevTerm;
+      }
+    }
+
+    function updateExamSubjectOptions(selectedClassName) {
+      const subSel = document.getElementById('res-page-subject');
+      if (!subSel) return;
+      const prevSub = subSel.value;
+      const isTeacher = currentUser?.userRole === 'Teacher';
+      const classOptions = getExamAvailableClassesForLevel(resLevelFilter);
+      const subOptions = getExamAvailableSubjects(resLevelFilter, selectedClassName);
+
+      if (isTeacher && (classOptions.length === 0 || subOptions.length === 0)) {
+        subSel.innerHTML = `<option value="">-- Maaddooyinka ${resLevelFilter} waa la xiray --</option>`;
+        subSel.value = '';
+        subSel.disabled = true;
+        return;
+      }
+
+      subSel.disabled = false;
+      subSel.innerHTML = '<option value="">Select Subject</option>' +
+        subOptions.map(s => `<option value="${s.id}" data-name="${s.name}">${s.name}</option>`).join('');
+      if (prevSub && subOptions.some(s => String(s.id) === String(prevSub))) {
+        subSel.value = prevSub;
+      } else if (selectedClassName && subOptions.length === 1) {
+        subSel.value = subOptions[0].id;
+      } else {
+        subSel.value = '';
+      }
+    }
+
+    function onExamClassFilterChange() {
+      const cls = document.getElementById('res-page-class')?.value || '';
+      updateExamTermOptions(cls);
+      updateExamSubjectOptions(cls);
+      renderExamManagementBody();
+    }
+
+    function renderResultsSection() {
+      const role = currentUser?.userRole;
+      const td = currentDashboardData || {};
+      const entryWs = document.getElementById('res-entry-workspace');
+      const viewerWs = document.getElementById('res-viewer-workspace');
+      const hwBtn = document.getElementById('res-open-hw-btn');
+
+      if (role === 'Student' || role === 'Parent') {
+        entryWs.classList.add('hidden');
+        viewerWs.classList.remove('hidden');
+        if (hwBtn) hwBtn.classList.add('hidden');
+        document.getElementById('res-view-title').innerHTML = '<span>🎓</span> Natiijooyinka Imtixaanaadka';
+        const results = td.academicResults || [];
+        document.getElementById('res-viewer-list').innerHTML = results.length > 0 ? results.map(r => `
+          <div class="list-item">
+            <div class="list-info"><div class="list-name">${r.subject}</div><div class="list-sub">${r.examName}</div></div>
+            <span class="badge ${r.percentage >= 80 ? 'badge-success' : 'badge-info'}">${r.marks} / ${r.maxMarks} (${r.percentage}%)</span>
+          </div>`).join('') : '<div class="list-sub">Ma jiraan natiijooyin imtixaan weli.</div>';
+        return;
+      }
+
+      entryWs.classList.remove('hidden');
+      viewerWs.classList.add('hidden');
+      if (hwBtn) hwBtn.classList.remove('hidden');
+      document.getElementById('res-view-title').innerHTML = '<span>📝</span> Imtixaanada &amp; Natiijada';
+
+      updateExamLevelButtonStyles(resLevelFilter);
+      populateExamFilterSelects();
+      renderExamManagementBody();
+    }
+
+    function renderExamManagementBody() {
+      const td = currentDashboardData || {};
+      const area = document.getElementById('res-content-area');
+      if (!area) return;
+
+      const isTeacher = currentUser?.userRole === 'Teacher';
+      const classOptions = getExamAvailableClassesForLevel(resLevelFilter);
+      const className = document.getElementById('res-page-class')?.value || '';
+      const subOptions = getExamAvailableSubjects(resLevelFilter, className);
+      const otherLevel = resLevelFilter === 'Secondary' ? 'Primary' : 'Secondary';
+
+      if (isTeacher && classOptions.length === 0) {
+        area.innerHTML = `
+          <div style="border:1.5px solid #fecaca; border-radius:12px; padding:34px 20px; text-align:center; color:#991b1b; background:#fef2f2;">
+            <i class="fas fa-lock" style="font-size:1.5rem; margin-bottom:10px; display:block; color:#dc2626;"></i>
+            <p style="margin:0; font-size:0.95rem; font-weight:800;">Fasalada ${resLevelFilter} uma dhigtid, sidaas darteed ma arki kartid.</p>
+            <p style="margin:6px 0 0; font-size:0.82rem; color:#7f1d1d;">Qaybtan (${resLevelFilter}) fasaladeeda iyo maaddooyinkeeda waa lagaa xiray. Dooro qaybta aad u dhigto (${otherLevel}) ama la xiriir maamulka.</p>
+          </div>`;
+        return;
+      }
+
+      if (isTeacher && subOptions.length === 0) {
+        area.innerHTML = `
+          <div style="border:1.5px solid #fde68a; border-radius:12px; padding:34px 20px; text-align:center; color:#92400e; background:#fffbeb;">
+            <i class="fas fa-lock" style="font-size:1.5rem; margin-bottom:10px; display:block; color:#d97706;"></i>
+            <p style="margin:0; font-size:0.95rem; font-weight:800;">${className ? `Maaddo uma dhigtid fasalka "${className}" (${resLevelFilter}), sidaas darteed ma arki kartid.` : `Maaddooyinka qaybta ${resLevelFilter} uma dhigtid, sidaas darteed waa lagaa xiray.`}</p>
+            <p style="margin:6px 0 0; font-size:0.82rem; color:#78350f;">Kaliya waxaad arki kartaa maaddada saxda ah ee aad u dhigto fasalada lagugu qoondeeyey.</p>
+          </div>`;
+        return;
+      }
+
+      const subSel = document.getElementById('res-page-subject');
+      const subjectId = subSel?.value || '';
+      const subjectName = subSel?.selectedOptions[0]?.dataset?.name || subSel?.selectedOptions[0]?.text || '';
+      const term = document.getElementById('res-page-exam')?.value || 'Monthly 1';
+
+      if (!className || (!subjectId && (resModeTab === 'entry' || isTeacher) && term !== 'Total') || (isTeacher && term === 'Total' && !subjectId && subOptions.length > 0)) {
+        area.innerHTML = `
+          <div style="border:1px solid #e2e8f0; border-radius:12px; padding:42px 18px; text-align:center; color:#64748b; background:#ffffff;">
+            <i class="fas fa-info-circle" style="font-size:1.1rem; margin-bottom:6px; display:block; color:#64748b;"></i>
+            <p style="margin:0; font-size:0.85rem;">Please select class and subject to continue.</p>
+          </div>`;
+        return;
+      }
+
+      const exams = getExamConfigsForClass(className);
+      const totalPossible = exams.reduce((sum, ex) => sum + Number(ex.maxMarks || 0), 0);
+      let maxMarks = totalPossible;
+      if (term !== 'Total') {
+        const curEx = exams.find(ex => ex.name === term);
+        if (curEx) maxMarks = Number(curEx.maxMarks || 100);
+      }
+
+      const allStudents = td.students || [];
+      const students = allStudents.filter(s => s.class === className && !['Muted', 'Deleted'].includes(s.status || 'Active'));
+      const savedResults = td.examResults || [];
+
+      if (students.length === 0) {
+        area.innerHTML = `
+          <div style="border:1px solid #e2e8f0; border-radius:12px; padding:34px 18px; text-align:center; color:#64748b; background:#f8fafc;">
+            <i class="fas fa-users-slash" style="font-size:1.3rem; margin-bottom:8px; display:block; color:#94a3b8;"></i>
+            <p style="margin:0; font-size:0.88rem; font-weight:700; color:#334155;">Arday kuma diiwaangashana fasalka "${className}" weli.</p>
+            <p style="margin:4px 0 0; font-size:0.8rem;">Marka arday lagu daro fasalkan, halkan ayaad si toos ah dhibcaha uga gelin kartaa.</p>
+          </div>`;
+        return;
+      }
+
+      if (term === 'Total' || resModeTab === 'view') {
+        const ranked = students.map(st => {
+          let totalScore = 0;
+          if (term === 'Total' && subjectId) {
+            const exScores = exams.map(ex => {
+              const found = savedResults.find(r =>
+                String(r.studentId) === String(st.id) &&
+                (String(r.subjectId) === String(subjectId) || (r.subjectName || '').toLowerCase() === subjectName.toLowerCase()) &&
+                (r.term || r.examName) === ex.name
+              );
+              const val = found ? Number(found.score || 0) : 0;
+              totalScore += val;
+              return val;
+            });
+            const pct = totalPossible > 0 ? Number(((totalScore / totalPossible) * 100).toFixed(1)) : 0;
+            return { st, cols: exScores, totalScore, maxPossible: totalPossible, pct, grade: calcInlineLetterGrade(totalScore, totalPossible) };
+          } else {
+            const found = savedResults.find(r =>
+              String(r.studentId) === String(st.id) &&
+              (!subjectId || String(r.subjectId) === String(subjectId) || (r.subjectName || '').toLowerCase() === subjectName.toLowerCase()) &&
+              (r.term || r.examName) === term
+            );
+            const val = found ? Number(found.score || 0) : 0;
+            const pct = maxMarks > 0 ? Number(((val / maxMarks) * 100).toFixed(1)) : 0;
+            return { st, cols: [found ? val : '-'], totalScore: val, maxPossible: maxMarks, pct, grade: calcInlineLetterGrade(val, maxMarks) };
+          }
+        }).sort((a, b) => b.totalScore - a.totalScore);
+
+        const colHeaders = (term === 'Total' && subjectId)
+          ? exams.map(ex => `<th>${ex.name} (${ex.maxMarks})</th>`).join('')
+          : `<th>${subjectName || 'Score'} (${maxMarks})</th>`;
+
+        area.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <h4 style="margin:0; color:#4f46e5; font-weight:800;">Results: ${className} ${subjectName ? '- ' + subjectName : ''} (${term})</h4>
+            <span class="badge badge-info">${ranked.length} Arday</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr><th>Booska</th><th>Student Name</th>${colHeaders}<th>Total</th><th>Avg %</th><th>Grade</th></tr>
+              </thead>
+              <tbody>
+                ${ranked.map((item, idx) => `
+                  <tr>
+                    <td><strong>${idx === 0 ? '🥇 1-aad' : idx === 1 ? '🥈 2-aad' : idx === 2 ? '🥉 3-aad' : (idx + 1) + '-aad'}</strong></td>
+                    <td><strong>${item.st.name}</strong></td>
+                    ${item.cols.map(c => `<td>${c}</td>`).join('')}
+                    <td><strong style="color:#4f46e5;">${item.totalScore}</strong></td>
+                    <td>${item.pct}%</td>
+                    <td><span class="badge ${item.pct >= 50 ? 'badge-success' : 'badge-danger'}">${item.grade}</span></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>`;
+        return;
+      }
+
+      // ENTER MARKS MODE
+      area.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <h4 style="margin:0; color:#4f46e5; font-weight:800;">Bulk Mark Entry: ${className} (${term}) - ${subjectName}</h4>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <span class="badge badge-info"><i class="fas fa-info-circle"></i> Max: ${maxMarks}</span>
+            <button type="button" id="res-page-save-btn" onclick="saveInlinePageExamResults()" style="background:linear-gradient(135deg,#10b981,#059669); color:white; border:none; border-radius:8px; padding:9px 18px; font-weight:800; font-size:0.84rem; cursor:pointer; box-shadow:0 3px 10px rgba(16,185,129,0.28);">
+              <i class="fas fa-save"></i> Save All Results
+            </button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Student Name</th>
+                <th>${subjectName}</th>
+                <th style="background:#eff6ff;">Total</th>
+                <th style="background:#eff6ff;">Avg %</th>
+                <th style="background:#eff6ff;">Grade</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${students.map(st => {
+                const existing = savedResults.find(r =>
+                  String(r.studentId) === String(st.id) &&
+                  (String(r.subjectId) === String(subjectId) || (r.subjectName || '').toLowerCase() === subjectName.toLowerCase()) &&
+                  (r.term || r.examName) === term
+                );
+                const valStr = existing !== undefined && existing.score !== undefined ? String(existing.score) : '';
+                const numVal = valStr !== '' ? Number(valStr) : 0;
+                const pct = maxMarks > 0 && valStr !== '' ? ((numVal / maxMarks) * 100).toFixed(1) : '0.0';
+                const gr = valStr !== '' ? calcInlineLetterGrade(numVal, maxMarks) : '-';
+                return `
+                  <tr>
+                    <td><strong>${st.name}</strong></td>
+                    <td>
+                      <input type="number" class="res-page-mark form-input" data-id="${st.id}" min="0" max="${maxMarks}" value="${valStr}" placeholder="0-${maxMarks}" style="width:85px; padding:6px; text-align:center;" oninput="updateInlineMarkPreview(this, ${maxMarks})">
+                    </td>
+                    <td class="res-total-cell" style="font-weight:700; color:#4f46e5;">${valStr !== '' ? valStr : 0}</td>
+                    <td class="res-pct-cell">${valStr !== '' ? pct + '%' : '-'}</td>
+                    <td class="res-grade-cell">${valStr !== '' ? `<span class="badge ${Number(pct) >= 50 ? 'badge-success' : 'badge-danger'}">${gr}</span>` : '-'}</td>
+                  </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    function updateInlineMarkPreview(inp, maxM) {
+      const tr = inp.closest('tr');
+      if (!tr) return;
+      const val = inp.value;
+      const totCell = tr.querySelector('.res-total-cell');
+      const pctCell = tr.querySelector('.res-pct-cell');
+      const gradeCell = tr.querySelector('.res-grade-cell');
+      if (val === '') {
+        if (totCell) totCell.innerText = '0';
+        pctCell.innerText = '-';
+        gradeCell.innerText = '-';
+        return;
+      }
+      const num = Number(val);
+      if (totCell) totCell.innerText = String(num);
+      const pct = maxM > 0 ? ((num / maxM) * 100).toFixed(1) : '0';
+      const gr = calcInlineLetterGrade(num, maxM);
+      pctCell.innerText = `${pct}%`;
+      gradeCell.innerHTML = `<span class="badge ${Number(pct) >= 50 ? 'badge-success' : 'badge-danger'}">${gr}</span>`;
+    }
+
+    async function saveInlinePageExamResults() {
+      const termSel = document.getElementById('res-page-exam');
+      const clsSel = document.getElementById('res-page-class');
+      const subSel = document.getElementById('res-page-subject');
+      const examName = termSel?.value || 'Monthly 1';
+      const className = clsSel?.value || '';
+      const subjectId = subSel?.value || '';
+      const subjectName = subSel?.selectedOptions[0]?.dataset?.name || subSel?.selectedOptions[0]?.text || subjectId;
+
+      const exams = getExamConfigsForClass(className);
+      const curEx = exams.find(ex => ex.name === examName);
+      const maxMarks = curEx ? Number(curEx.maxMarks || 100) : 100;
+
+      const inputs = Array.from(document.querySelectorAll('.res-page-mark'));
+      for (const inp of inputs) {
+        if (inp.value !== '' && (Number(inp.value) < 0 || Number(inp.value) > maxMarks)) {
+          showToast(`Dhibcuhu waa inay u dhexeeyaan 0 iyo ${maxMarks} imtixaanka ${examName}!`, 'error');
+          return;
+        }
+      }
+
+      const records = inputs
+        .filter(inp => inp.value !== '')
+        .map(inp => ({ studentId: inp.dataset.id, marks: Number(inp.value) }));
+      if (records.length === 0) {
+        showToast('Fadlan gali dhibcaha ugu yaraan hal arday!', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('res-page-save-btn');
+      if (btn) btn.disabled = true;
+      try {
+        const resp = await mobileFetch('/mobile/results/upload', {
+          method: 'POST',
+          body: JSON.stringify({ examData: { className, examName, subject: subjectName, subjectId, maxMarks, records } })
+        });
+        const data = await resp.json();
+        if (data.success) {
+          showToast(`✅ ${data.message}`, 'success');
+          if (currentUser?.userRole === 'Teacher') await loadTeacherDashboard();
+          else await loadAdminDashboard();
+          renderExamManagementBody();
+        } else {
+          showToast(data.error || 'Kaydintu way fashilantay', 'error');
+        }
+      } catch (err) {
+        showToast('Error: ' + err.message, 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function renderAcademicCalendarSection() {
+      let cal = currentDashboardData?.academicCalendar;
+      if (!cal) {
+        try {
+          const resp = await mobileFetch('/mobile/academic-calendar');
+          const d = await resp.json();
+          if (resp.ok && d.success) cal = d;
+        } catch (_) {}
+      }
+      const activeYear = cal?.activeYear || { name: '2026 - 2027', vacationMonths: ['July', 'August'] };
+      const vacMonths = Array.isArray(activeYear.vacationMonths) ? activeYear.vacationMonths : [];
+      const vacations = cal?.vacations || [];
+      const standardMonths = ['September', 'October', 'November', 'December', 'January', 'February', 'March', 'April', 'May', 'June'];
+
+      document.getElementById('cal-year-heading').innerText = `Jadwalka Sanad Dugsiyeedka ${activeYear.name || '2026 - 2027'}`;
+      document.getElementById('cal-months-grid').innerHTML = standardMonths.map((m, idx) => {
+        const isVac = vacMonths.includes(m);
+        const isExam = m === 'November' || m === 'May' || m === 'June';
+        const borderCol = isVac ? '#fef08a' : (isExam ? '#e9d5ff' : '#e2e8f0');
+        const bgCol = isVac ? '#fffbeb' : (isExam ? '#faf5ff' : '#f8fafc');
+        const badgeStyle = isVac ? 'background:#fef3c7; color:#92400e;' : (isExam ? 'background:#f3e8ff; color:#6b21a8;' : 'background:#dcfce7; color:#15803d;');
+        const badgeTxt = isVac ? '🏖️ FASAX' : (isExam ? '📝 EXAM' : '📚 DUGSI');
+        const subTxt = isVac ? 'Fasaxa Dugsiga' : (isExam ? 'Imtixaanaadka & Waxbarasho' : 'Casharrada Dugsiga');
+        return `
+          <div class="cal-month-card" style="border-color:${borderCol}; background:${bgCol};">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="font-size:0.94rem; color:#0f172a;">${idx + 1}. ${m}</strong>
+              <span style="font-size:0.68rem; font-weight:800; padding:2px 7px; border-radius:6px; ${badgeStyle}">${badgeTxt}</span>
+            </div>
+            <div style="font-size:0.76rem; color:#64748b;">${subTxt}</div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('cal-vacations-list').innerHTML = vacations.length > 0 ? vacations.map(v => `
+        <div class="list-item">
+          <div class="list-info">
+            <div class="list-name">${v.name || 'Fasax'} ${v.month ? '(' + v.month + ')' : ''}</div>
+            <div class="list-sub">${v.startDate || ''} — ${v.endDate || ''} • ${v.reason || 'Fasaxa Dugsiga'}</div>
+          </div>
+          <span class="badge ${v.status === 'Active' ? 'badge-warning' : 'badge-info'}">${v.status || 'Scheduled'}</span>
+        </div>`).join('')
+        : '<div class="list-sub" style="padding:8px 0;">Ma jiraan fasaxyo gaar ah oo lagu daray sanad dugsiyeedkan weli.</div>';
+    }
+
+    function switchNav(tab) {
+      toggleMobileDrawer(false);
+      document.querySelectorAll('.sidebar-item, .nav-item').forEach(el => {
+        el.classList.toggle('active', el.dataset.nav === tab);
+      });
+      if (!currentUser) return;
+
+      document.querySelectorAll('.view-panel').forEach(v => v.classList.add('hidden'));
+      const role = currentUser.userRole;
+
+      if (tab === 'profile') {
+        document.getElementById('profile-view').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      if (tab === 'students') {
+        document.getElementById('students-view').classList.remove('hidden');
+        renderStudentsSection();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      if (tab === 'timetable') {
+        document.getElementById('timetable-view').classList.remove('hidden');
+        renderTimetableSection();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      if (tab === 'results' || tab === 'academic') {
+        document.getElementById('results-view').classList.remove('hidden');
+        renderResultsSection();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      if (tab === 'calendar') {
+        document.getElementById('calendar-view').classList.remove('hidden');
+        renderAcademicCalendarSection();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      if (tab === 'announcements') {
+        document.getElementById('announcements-view').classList.remove('hidden');
+        renderAnnouncementsSection(true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      showRoleDashboardView();
+      if (tab === 'attendance') {
+        if (role === 'Teacher') document.getElementById('t-quick-entry-card')?.scrollIntoView({ behavior: 'smooth' });
+        else if (role === 'Student') document.getElementById('s-attendance-card')?.scrollIntoView({ behavior: 'smooth' });
+        else if (role === 'Parent') document.getElementById('p-attendance-card')?.scrollIntoView({ behavior: 'smooth' });
+        else document.getElementById('a-students-card')?.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function applyMobilePasswordAutofill() {
+      const uEl = document.getElementById('login-username');
+      const pEl = document.getElementById('login-password');
+      const sEl = document.getElementById('login-school-id');
+      if (!uEl || !pEl) return;
+      const uname = (uEl.value || '').trim().toLowerCase();
+      if (!uname) {
+        if (pEl.dataset.autofilled === 'true') {
+          pEl.value = '';
+          delete pEl.dataset.autofilled;
+        }
+        return;
+      }
+      try {
+        const map = JSON.parse(localStorage.getItem('zm_saved_mobile_creds') || '{}') || {};
+        const list = map[uname];
+        if (Array.isArray(list) && list.length > 0) {
+          const sid = (sEl?.value || '').trim();
+          const match = list.find(c => (!sid || c.schoolID === sid) && c.role === currentRole && c.password)
+            || list.find(c => c.role === currentRole && c.password)
+            || list.find(c => c.password);
+          if (match && match.password && (!pEl.value || pEl.dataset.autofilled === 'true')) {
+            pEl.value = match.password;
+            pEl.dataset.autofilled = 'true';
+            return;
+          }
+        }
+      } catch (_) {}
+      if (pEl.dataset.autofilled === 'true') {
+        pEl.value = '';
+        delete pEl.dataset.autofilled;
+      }
+    }
+
+    async function renderAnnouncementsSection(forceFetch = false) {
+      const box = document.getElementById('announcements-view-list');
+      if (!box) return;
+      let list = currentDashboardData?.announcements || [];
+      if (forceFetch || list.length === 0) {
+        try {
+          const resp = await mobileFetch('/mobile/announcements');
+          const d = await resp.json();
+          if (resp.ok && d.success && Array.isArray(d.announcements)) {
+            list = d.announcements;
+          }
+        } catch (_) {}
+      }
+      box.innerHTML = list.length > 0 ? list.map(a => `
+        <div class="list-item" style="align-items:flex-start;">
+          <div class="list-info">
+            <div class="list-name">${a.title}</div>
+            <div class="list-sub" style="margin-top:4px; white-space:normal;">${a.content || ''}</div>
+            <div class="list-sub" style="margin-top:4px; font-size:0.72rem; color:#94a3b8;">${(a.createdAt || '').slice(0, 10)} • ${a.targetAudience || 'ALL'}</div>
+          </div>
+          <span class="badge badge-info">${a.type === 'notification' ? 'Fariin' : 'Ogeysiis'}</span>
+        </div>`).join('') : '<div class="list-sub" style="padding:20px; text-align:center;">Ma jiraan ogeysiisyo la daabacay weli.</div>';
+    }
+
+    async function handleMobilePasswordChange(e) {
+      e.preventDefault();
+      const cur = document.getElementById('mp-cur-pass').value;
+      const np = document.getElementById('mp-new-pass').value.trim();
+      const conf = document.getElementById('mp-conf-pass').value.trim();
+      if (np.length < 8) {
+        showToast('⚠️ Password-ka cusub waa inuu ka koobnaadaa ugu yaraan 8 xaraf ama nambar!', 'error');
+        return;
+      }
+      if (np !== conf) {
+        showToast('Labada password ee cusub isma laha!', 'error');
+        return;
+      }
+      const btn = document.getElementById('mp-pass-btn');
+      if (btn) btn.disabled = true;
+      try {
+        const resp = await mobileFetch('/mobile/auth/change-password', {
+          method: 'POST',
+          body: JSON.stringify({ currentPassword: cur, newPassword: np })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.success) {
+          showToast(data.error || 'Beddelidda password-ku way fashilantay', 'error');
+          return;
+        }
+        if (data.token && currentUser) {
+          currentUser.token = data.token;
+          localStorage.setItem('zm_mobile_user', JSON.stringify(currentUser));
+          try { sessionStorage.setItem('sys_session_token', data.token); } catch (_) {}
+        }
+        document.getElementById('mobile-change-pass-form').reset();
+        showToast(data.message || 'Password-kaaga waa la beddelay!', 'success');
+      } catch (err) {
+        showToast('Cilad: ' + err.message, 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      checkUrlParams();
+      loadRegisteredSchoolsForLogin();
+      restoreSession();
+
+      const mUser = document.getElementById('login-username');
+      const mPass = document.getElementById('login-password');
+      if (mUser) {
+        mUser.addEventListener('input', applyMobilePasswordAutofill);
+        mUser.addEventListener('change', applyMobilePasswordAutofill);
+        mUser.addEventListener('blur', applyMobilePasswordAutofill);
+      }
+      if (mPass) {
+        mPass.addEventListener('input', () => { delete mPass.dataset.autofilled; });
+      }
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').then(() => {
+          console.log('[Mobile Portal] ServiceWorker registered');
+        }).catch(() => {});
+      }
+    });
+  </script>
+  <script src="/js/pwa-install.js?v=5"></script>
+</body>
+</html>

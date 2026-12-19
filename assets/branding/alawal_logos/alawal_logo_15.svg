@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+    <defs>
+        <path id="text-path-top" d="M 65,250 A 185,185 0 0,1 435,250" />
+        <path id="text-path-bottom" d="M 435,250 A 185,185 0 0,1 65,250" />
+        <linearGradient id="grad_14" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0f172a" />
+            <stop offset="100%" stop-color="#0f172a" />
+        </linearGradient>
+    </defs>
+    
+    <!-- Background -->
+    <rect width="500" height="500" rx="40" fill="url(#grad_14)" />
+    
+    <!-- Outer borders -->
+    <circle cx="250" cy="250" r="230" stroke="#0f172a" stroke-width="8" fill="none" /><circle cx="250" cy="30" r="5" fill="#fbbf24" transform="rotate(0, 250, 250)" /><circle cx="250" cy="30" r="5" fill="#fbbf24" transform="rotate(30, 250, 250)" /><circle cx="250" cy="30" r="5" fill="#fbbf24" transform="rotate(60, 250, 250)" /><circle cx="250" cy="30" r="5" fill="#fbbf24" transform="rotate(90, 250, 250)" /><circle cx="250" cy="30" r="5" fill="#fbbf24" transform="rotate(120, 250, 250)" /><circle cx="250" cy="30" r="5" fill="#fbbf24" transform="rotate(150, 250, 250)" /><circle cx="250" cy="30" r="5" fill="#fbbf24" transform="rotate(180, 250, 250)" /><circle cx="250" cy="30" r="5" fill="#fbbf24" transform="rotate(210, 250, 250)" /><circle cx="250" cy="30" r="5" fill="#fbbf24" transform="rotate(240, 250, 250)" /><circle cx="250" cy="30" r="5" fill="#fbbf24" transform="rotate(270, 250, 250)" /><circle cx="250" cy="30" r="5" fill="#fbbf24" transform="rotate(300, 250, 250)" /><circle cx="250" cy="30" r="5" fill="#fbbf24" transform="rotate(330, 250, 250)" />
+    
+    <!-- Circular Texts -->
+    <text font-family="Outfit" font-size="22" font-weight="800" fill="#fbbf24" letter-spacing="4">
+        <textPath href="#text-path-top" startOffset="50%" text-anchor="middle">AL-AWAL SCHOOL</textPath>
+    </text>
+    
+    <text font-family="Outfit" font-size="14" font-weight="600" fill="#fbbf24" letter-spacing="3" opacity="0.9">
+        <textPath href="#text-path-bottom" startOffset="50%" text-anchor="middle">REACH FOR THE STARS</textPath>
+    </text>
+    
+    <!-- Est. Year -->
+    <text x="250" y="405" font-family="Outfit" font-size="14" font-weight="700" fill="#fbbf24" text-anchor="middle" letter-spacing="2">
+        EST. 2026
+    </text>
+    
+    <!-- Center Icon -->
+    <g transform="translate(250, 240) scale(1) translate(-250, -240)">
+        
+        <polygon points="250,150 279,215 348,220 295,265 312,332 250,295 188,332 205,265 152,220 221,215" fill="#fbbf24" stroke="#fbbf24" stroke-width="6" stroke-linejoin="round" />
+        <polygon points="250,180 266,220 310,223 277,252 287,294 250,271 213,294 223,252 190,223 234,220" fill="none" stroke="white" stroke-width="2" opacity="0.8" />
+    
+    </g>
+</svg>

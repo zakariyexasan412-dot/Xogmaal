@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+server/node_modules/
+
+# Environment & Secrets (NEVER commit real credentials)
+.env
+.env.*
+!.env.example
+server/.env
+server/.env.*
+!server/.env.example
+
+# Local databases, backups, exports & private student data
+data/
+database.json
+*.backup_*
+*.bak
+*_backup_*.json
+xogmaal_system_full_backup_*.json
+*.xlsx
+*.xls
+
+# Local runtimes, tunnels, temporary & scratch files
+runtime/
+cloudflared.exe
+config.yml
+scratch/
+__pycache__/
+_UNUSED_do_not_use/
+*.log
+*.tmp
+
+# OS & Editor metadata
+.DS_Store
+Thumbs.db
+.vscode/

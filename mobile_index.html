@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Xogmaal Management System | Nidaamka Maamulka Dugsiga</title>
+
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Xogmaal waa nidaamka maamulka dugsiga ugu casriga ah — macallimiin, ardayda, waalidka, lacagaha, iyo natiijooyinka si fudud ayaa laga maareeyaa. School Management System for Somali schools.">
+  <meta name="keywords" content="xogmaal, school management, somali school system, maamulka dugsiga, macallimiin, ardayda, nidaamka dugsiga, school app somalia">
+  <meta name="author" content="Xogmaal System">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#5B4BFF">
+
+  <!-- Open Graph (Facebook, WhatsApp Preview) -->
+  <meta property="og:title" content="Xogmaal Management System | Nidaamka Maamulka Dugsiga">
+  <meta property="og:description" content="Nidaamka ugu casriga ah ee maamulka dugsiyada Soomaalida. Macallimiin, ardayda, lacagaha & natiijooyinka — hal meel.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://YOUR_DOMAIN/portal">
+  <meta property="og:image" content="https://YOUR_DOMAIN/assets/branding/xogmaal_logo.png">
+  <meta property="og:locale" content="so_SO">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Xogmaal Management System">
+  <meta name="twitter:description" content="Nidaamka maamulka dugsiga ugu casriga ah ee Soomaalida.">
+  <meta name="twitter:image" content="https://YOUR_DOMAIN/assets/branding/xogmaal_logo.png">
+
+  <!-- Canonical -->
+  <link rel="canonical" href="https://YOUR_DOMAIN/portal">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192x192.png">
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192x192.png">
+
+  <link rel="manifest" href="manifest-mobile.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Xogmaal Mobile">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --primary: #5B4BFF;
+      --primary-hover: #4c3ce6;
+      --secondary: #7C3AED;
+      --background: #F8FAFC;
+      --surface: #FFFFFF;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --bg-gradient: linear-gradient(135deg, #eef2ff 0%, #F8FAFC 50%, #f3e8ff 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Brand Header */
+    .brand-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .brand-logo-container {
+      width: 92px;
+      height: 92px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      box-shadow: 0 12px 30px rgba(91, 75, 255, 0.16);
+      padding: 8px;
+      transition: all 0.25s ease;
+      overflow: hidden;
+    }
+
+    .brand-logo-container:hover {
+      transform: scale(1.04);
+      border-color: var(--primary);
+    }
+
+    .brand-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 16px;
+    }
+
+    .brand-logo-fallback {
+      font-size: 40px;
+      color: var(--primary);
+      display: none;
+    }
+
+    .brand-title {
+      font-family: 'Poppins', 'Outfit', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.4px;
+      margin-bottom: 4px;
+    }
+
+    .brand-subtitle {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Unified Portal Card */
+    .portal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px 24px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+      margin-bottom: 18px;
+    }
+
+    .card-heading {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-main);
+    }
+
+    .card-heading i { color: var(--primary); }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    /* Action Buttons */
+    .btn-launch {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 15px 20px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(91, 75, 255, 0.3);
+      transition: all 0.25s ease;
+      margin-bottom: 12px;
+    }
+
+    .btn-launch:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(91, 75, 255, 0.4);
+    }
+
+    .btn-secondary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 13px 20px;
+      background: var(--background);
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: 14px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: #f0eeff;
+    }
+
+    /* Role Badges Grid */
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+      margin-bottom: 20px;
+    }
+
+    .role-item {
+      background: var(--background);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 8px;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .role-item:hover {
+      background: #f0eeff;
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .role-icon {
+      font-size: 20px;
+      margin-bottom: 6px;
+      color: var(--primary);
+    }
+
+    .role-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .footer-text {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 18px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- Dynamic Brand Header -->
+    <div class="brand-header">
+      <div class="brand-logo-container">
+        <img id="system-logo-img" class="brand-logo-img" src="./assets/branding/xogmaal_logo.png" alt="Xogmaal System Logo" onerror="handleLogoError(this)">
+        <i id="system-logo-fallback" class="fas fa-graduation-cap brand-logo-fallback"></i>
+      </div>
+      <h1 id="system-name-title" class="brand-title">Xogmaal Management System</h1>
+      <p id="system-tagline" class="brand-subtitle">Multi-School Enterprise SaaS Platform</p>
+    </div>
+
+    <!-- Main Portal Launch Card -->
+    <div class="portal-card">
+      <div class="card-heading">
+        <i class="fas fa-mobile-alt text-primary"></i> Mobile Portal
+      </div>
+      <p class="card-desc">
+        Gal nidaamka taleefanka si aad u aragto xogta macallimiinta, ardayda, xaadirinta, fiiga, iyo natiijooyinka imtixaanaadka.
+      </p>
+
+      <!-- Role Features Icons -->
+      <div class="role-grid">
+        <a id="link-role-teacher" href="mobile_portal.html?role=Teacher" class="role-item" style="text-decoration:none; cursor:pointer;">
+          <div class="role-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+          <div class="role-label">Macallin</div>
+        </a>
+        <a id="link-role-student" href="mobile_portal.html?role=Student" class="role-item" style="text-decoration:none; cursor:pointer;">
+          <div class="role-icon"><i class="fas fa-user-graduate"></i></div>
+          <div class="role-label">Arday</div>
+        </a>
+        <a id="link-role-parent" href="mobile_portal.html?role=Parent" class="role-item" style="text-decoration:none; cursor:pointer;">
+          <div class="role-icon"><i class="fas fa-users"></i></div>
+          <div class="role-label">Waalid</div>
+        </a>
+      </div>
+
+      <!-- Launch Mobile Portal Button -->
+      <a id="link-launch-portal" href="mobile_portal.html" class="btn-launch">
+        <i class="fas fa-sign-in-alt"></i>
+        <span>Gal Mobile Portal-ka</span>
+      </a>
+
+      <!-- Install / Download Mobile App Button -->
+      <button type="button" class="btn-secondary xg-install-trigger" style="margin-bottom:12px; border-color:#5b4bff; color:#4f46e5; cursor:pointer;" onclick="if(window.installXogmaalApp){window.installXogmaalApp();}">
+        <i class="fas fa-download"></i>
+        <span class="xg-install-label">Install Mobile App</span>
+      </button>
+
+      <!-- Launch Main Dashboard Button -->
+      <a id="link-main-system" href="index.html" class="btn-secondary">
+        <i class="fas fa-desktop"></i>
+        <span>Main System Dashboard</span>
+      </a>
+
+
+    </div>
+
+    <!-- Footer Text -->
+    <div id="footer-text" class="footer-text">
+      © 2026 Xogmaal Management System • All Rights Reserved
+    </div>
+  </div>
+
+  <script>
+    function handleLogoError(img) {
+      img.style.display = 'none';
+      document.getElementById('system-logo-fallback').style.display = 'block';
+    }
+
+    // Dynamic Branding Loader: Keeps official Xogmaal System logo
+    async function loadDynamicBranding() {
+      const logoImg = document.getElementById('system-logo-img');
+      const logoFallback = document.getElementById('system-logo-fallback');
+      const titleEl = document.getElementById('system-name-title');
+      const footerEl = document.getElementById('footer-text');
+
+      if (logoImg) {
+        logoImg.src = './assets/branding/xogmaal_logo.png';
+        logoImg.style.display = 'block';
+        if (logoFallback) logoFallback.style.display = 'none';
+      }
+
+      try {
+        const storedSettings = JSON.parse(localStorage.getItem('sys_settings') || '{}');
+        const sysName = storedSettings.systemName || storedSettings.systemTitle || '';
+        if (sysName && titleEl) {
+          titleEl.innerText = sysName;
+          footerEl.innerText = `© 2026 ${sysName} • All Rights Reserved`;
+        }
+      } catch (e) {}
+
+      try {
+        const response = await fetch('/system-settings');
+        if (response.ok) {
+          const s = await response.json();
+          if (s && s.systemName) {
+            const name = s.systemName;
+            if (titleEl) titleEl.innerText = name;
+            if (footerEl) footerEl.innerText = `© 2026 ${name} • All Rights Reserved`;
+          }
+          if (s && s.systemLogo && logoImg) {
+            logoImg.src = s.systemLogo;
+          }
+        }
+      } catch (e) {}
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadDynamicBranding();
+      const urlParams = new URLSearchParams(window.location.search);
+      const code = urlParams.get('code') || urlParams.get('school') || urlParams.get('schoolId');
+      const m = document.getElementById('link-main-system');
+      if (m) {
+        const ua = navigator.userAgent || '';
+        const isMob = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+          (window.innerWidth <= 900 && (('ontouchstart' in window) || navigator.maxTouchPoints > 0));
+        if (isMob) m.style.display = 'none';
+      }
+      if (code) {
+        const qCode = encodeURIComponent(code);
+        const t = document.getElementById('link-role-teacher');
+        const s = document.getElementById('link-role-student');
+        const p = document.getElementById('link-role-parent');
+        const l = document.getElementById('link-launch-portal');
+        if (t) t.href = `mobile_portal.html?role=Teacher&code=${qCode}`;
+        if (s) s.href = `mobile_portal.html?role=Student&code=${qCode}`;
+        if (p) p.href = `mobile_portal.html?role=Parent&code=${qCode}`;
+        if (l) l.href = `mobile_portal.html?code=${qCode}`;
+        if (m) m.href = `index.html?code=${qCode}`;
+      }
+    });
+  </script>
+  <script src="/js/pwa-install.js?v=5"></script>
+</body>
+</html>

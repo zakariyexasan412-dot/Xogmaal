@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+    <defs>
+        <path id="text-path-top" d="M 65,250 A 185,185 0 0,1 435,250" />
+        <path id="text-path-bottom" d="M 435,250 A 185,185 0 0,1 65,250" />
+        <linearGradient id="grad_5" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#7f1d1d" />
+            <stop offset="100%" stop-color="#0f172a" />
+        </linearGradient>
+    </defs>
+    
+    <!-- Background -->
+    <rect width="500" height="500" rx="40" fill="url(#grad_5)" />
+    
+    <!-- Outer borders -->
+    <path d="M 250,22 L 430,80 L 430,270 C 430,370 340,440 250,478 C 160,440 70,370 70,270 L 70,80 Z" stroke="#7f1d1d" stroke-width="8" fill="none" stroke-linejoin="round" /><path d="M 250,32 L 418,88 L 418,265 C 418,358 335,424 250,460 C 165,424 82,358 82,265 L 82,88 Z" stroke="#cd7f32" stroke-width="3" fill="none" stroke-linejoin="round" />
+    
+    <!-- Circular Texts -->
+    <text font-family="Cinzel" font-size="22" font-weight="800" fill="#cd7f32" letter-spacing="4">
+        <textPath href="#text-path-top" startOffset="50%" text-anchor="middle">AL-AWAL SCHOOL</textPath>
+    </text>
+    
+    <text font-family="Cinzel" font-size="14" font-weight="600" fill="#cd7f32" letter-spacing="3" opacity="0.9">
+        <textPath href="#text-path-bottom" startOffset="50%" text-anchor="middle">LIGHT OF WISDOM</textPath>
+    </text>
+    
+    <!-- Est. Year -->
+    <text x="250" y="405" font-family="Cinzel" font-size="14" font-weight="700" fill="#cd7f32" text-anchor="middle" letter-spacing="2">
+        EST. 2026
+    </text>
+    
+    <!-- Center Icon -->
+    <g transform="translate(250, 240) scale(1) translate(-250, -240)">
+        
+        <path d="M 242,255 L 258,255 L 254,295 L 246,295 Z" fill="#cd7f32" opacity="0.8"/>
+        <path d="M 230,255 C 230,255 235,240 250,240 C 265,240 270,255 270,255 L 230,255" fill="#cd7f32" stroke="#cd7f32" stroke-width="4" />
+        <path d="M 250,165 C 230,195 240,230 250,230 C 260,230 270,195 250,165 Z" fill="#cd7f32" />
+        <path d="M 250,185 C 240,200 245,225 250,225 C 255,225 260,200 250,185 Z" fill="#cd7f32" opacity="0.6" />
+        <path d="M 235,200 C 225,212 235,230 242,230 C 245,222 245,210 235,200 Z" fill="#cd7f32" opacity="0.8"/>
+        <path d="M 265,200 C 275,212 265,230 258,230 C 255,222 255,210 265,200 Z" fill="#cd7f32" opacity="0.8"/>
+    
+    </g>
+</svg>

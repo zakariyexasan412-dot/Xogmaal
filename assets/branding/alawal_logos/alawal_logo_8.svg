@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+    <defs>
+        <path id="text-path-top" d="M 65,250 A 185,185 0 0,1 435,250" />
+        <path id="text-path-bottom" d="M 435,250 A 185,185 0 0,1 65,250" />
+        <linearGradient id="grad_7" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#431407" />
+            <stop offset="100%" stop-color="#0f172a" />
+        </linearGradient>
+    </defs>
+    
+    <!-- Background -->
+    <rect width="500" height="500" rx="40" fill="url(#grad_7)" />
+    
+    <!-- Outer borders -->
+    <path d="M 250,25 C 350,25 425,55 425,55 L 425,270 C 425,370 350,435 250,475 C 150,435 75,370 75,270 L 75,55 C 75,55 150,25 250,25 Z" stroke="#431407" stroke-width="8" fill="none" stroke-linejoin="round" /><path d="M 250,37 C 342,37 412,65 412,65 L 412,265 C 412,358 342,420 250,458 C 158,420 88,358 88,265 L 88,65 C 88,65 158,37 250,37 Z" stroke="#ffedd5" stroke-width="3" fill="none" stroke-linejoin="round" />
+    
+    <!-- Circular Texts -->
+    <text font-family="Playfair Display" font-size="22" font-weight="800" fill="#ffedd5" letter-spacing="4">
+        <textPath href="#text-path-top" startOffset="50%" text-anchor="middle">AL-AWAL SCHOOL</textPath>
+    </text>
+    
+    <text font-family="Playfair Display" font-size="14" font-weight="600" fill="#ffedd5" letter-spacing="3" opacity="0.9">
+        <textPath href="#text-path-bottom" startOffset="50%" text-anchor="middle">WRITING THE FUTURE</textPath>
+    </text>
+    
+    <!-- Est. Year -->
+    <text x="250" y="405" font-family="Playfair Display" font-size="14" font-weight="700" fill="#ffedd5" text-anchor="middle" letter-spacing="2">
+        EST. 2026
+    </text>
+    
+    <!-- Center Icon -->
+    <g transform="translate(250, 240) scale(1) translate(-250, -240)">
+        
+        <path d="M 220,290 L 280,290 L 270,270 L 230,270 Z" fill="#ffedd5" />
+        <path d="M 270,165 C 255,180 245,200 243,230 L 241,270 L 246,270 C 252,250 262,210 280,190 C 285,185 288,175 270,165 Z" fill="#ffedd5" />
+        <path d="M 242,250 L 230,253" stroke="#ffedd5" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 245,230 L 234,233" stroke="#ffedd5" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 248,210 L 238,212" stroke="#ffedd5" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 242,270 C 250,230 260,195 276,172" fill="none" stroke="white" stroke-width="2" />
+    
+    </g>
+</svg>

@@ -1,0 +1,17 @@
+node_modules
+server/node_modules
+runtime
+*.exe
+*.bat
+*.log
+*.tmp
+*.bak
+.git
+.vscode
+scratch
+__pycache__
+server/.env
+.env
+data/*.json
+data/*.log
+xogmaal_system_full_backup_*.json

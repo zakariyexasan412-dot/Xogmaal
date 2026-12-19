@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+    <defs>
+        <path id="text-path-top" d="M 65,250 A 185,185 0 0,1 435,250" />
+        <path id="text-path-bottom" d="M 435,250 A 185,185 0 0,1 65,250" />
+        <linearGradient id="grad_10" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#3b0764" />
+            <stop offset="100%" stop-color="#0f172a" />
+        </linearGradient>
+    </defs>
+    
+    <!-- Background -->
+    <rect width="500" height="500" rx="40" fill="url(#grad_10)" />
+    
+    <!-- Outer borders -->
+    <path d="M 250,55 L 390,95 L 390,240 C 390,320 325,370 250,400 C 175,370 110,320 110,240 L 110,95 Z" stroke="#3b0764" stroke-width="8" fill="none" /><path d="M 250,65 L 375,103 L 375,235 C 375,308 316,354 250,383 C 184,354 125,308 125,235 L 125,103 Z" stroke="#cbd5e1" stroke-width="3" fill="none" /><path d="M 90,160 C 70,280 150,440 250,450" fill="none" stroke="#3b0764" stroke-width="6" stroke-linecap="round"/><path d="M 410,160 C 430,280 350,440 250,450" fill="none" stroke="#3b0764" stroke-width="6" stroke-linecap="round"/>
+    
+    <!-- Circular Texts -->
+    <text font-family="Cinzel" font-size="22" font-weight="800" fill="#cbd5e1" letter-spacing="4">
+        <textPath href="#text-path-top" startOffset="50%" text-anchor="middle">AL-AWAL SCHOOL</textPath>
+    </text>
+    
+    <text font-family="Cinzel" font-size="14" font-weight="600" fill="#cbd5e1" letter-spacing="3" opacity="0.9">
+        <textPath href="#text-path-bottom" startOffset="50%" text-anchor="middle">TOWARDS THE HIGHEST</textPath>
+    </text>
+    
+    <!-- Est. Year -->
+    <text x="250" y="405" font-family="Cinzel" font-size="14" font-weight="700" fill="#cbd5e1" text-anchor="middle" letter-spacing="2">
+        EST. 2026
+    </text>
+    
+    <!-- Center Icon -->
+    <g transform="translate(250, 240) scale(1) translate(-250, -240)">
+        
+        <polygon points="250,165 315,195 185,195" fill="#cbd5e1" stroke="#cbd5e1" stroke-width="4" />
+        <rect x="190" y="195" width="120" height="10" fill="#cbd5e1" />
+        <rect x="200" y="205" width="12" height="65" fill="#cbd5e1" rx="2"/>
+        <rect x="225" y="205" width="12" height="65" fill="#cbd5e1" rx="2"/>
+        <rect x="250" y="205" width="12" height="65" fill="#cbd5e1" rx="2"/>
+        <rect x="275" y="205" width="12" height="65" fill="#cbd5e1" rx="2"/>
+        <rect x="288" y="205" width="12" height="65" fill="#cbd5e1" rx="2"/>
+        <rect x="180" y="270" width="140" height="10" fill="#cbd5e1" rx="2"/>
+        <rect x="170" y="280" width="160" height="12" fill="#cbd5e1" rx="2"/>
+    
+    </g>
+</svg>

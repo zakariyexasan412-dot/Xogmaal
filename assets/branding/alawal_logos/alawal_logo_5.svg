@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+    <defs>
+        <path id="text-path-top" d="M 65,250 A 185,185 0 0,1 435,250" />
+        <path id="text-path-bottom" d="M 435,250 A 185,185 0 0,1 65,250" />
+        <linearGradient id="grad_4" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#14532d" />
+            <stop offset="100%" stop-color="#0f172a" />
+        </linearGradient>
+    </defs>
+    
+    <!-- Background -->
+    <rect width="500" height="500" rx="40" fill="url(#grad_4)" />
+    
+    <!-- Outer borders -->
+    <path d="M 75,475 L 75,230 C 75,110 155,45 250,45 C 345,45 425,110 425,230 L 425,475 Z" stroke="#14532d" stroke-width="8" fill="none" stroke-linejoin="round" /><path d="M 87,463 L 87,230 C 87,120 160,60 250,60 C 340,60 413,120 413,230 L 413,463 Z" stroke="#fcd34d" stroke-width="3" fill="none" stroke-linejoin="round" />
+    
+    <!-- Circular Texts -->
+    <text font-family="Georgia" font-size="22" font-weight="800" fill="#fcd34d" letter-spacing="4">
+        <textPath href="#text-path-top" startOffset="50%" text-anchor="middle">AL-AWAL SCHOOL</textPath>
+    </text>
+    
+    <text font-family="Georgia" font-size="14" font-weight="600" fill="#fcd34d" letter-spacing="3" opacity="0.9">
+        <textPath href="#text-path-bottom" startOffset="50%" text-anchor="middle">FAITH AND KNOWLEDGE</textPath>
+    </text>
+    
+    <!-- Est. Year -->
+    <text x="250" y="405" font-family="Georgia" font-size="14" font-weight="700" fill="#fcd34d" text-anchor="middle" letter-spacing="2">
+        EST. 2026
+    </text>
+    
+    <!-- Center Icon -->
+    <g transform="translate(250, 240) scale(1) translate(-250, -240)">
+        
+        <path d="M 180,200 C 205,190 235,190 250,205 C 265,190 295,190 320,200 L 320,270 C 295,260 265,260 250,275 C 235,260 205,260 180,270 Z" fill="none" stroke="#fcd34d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M 250,205 L 250,275" fill="none" stroke="#fcd34d" stroke-width="6" />
+        <path d="M 195,215 C 210,210 230,210 242,220" fill="none" stroke="#fcd34d" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 195,230 C 210,225 230,225 242,235" fill="none" stroke="#fcd34d" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 195,245 C 210,240 230,240 242,250" fill="none" stroke="#fcd34d" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 305,215 C 290,210 270,210 258,220" fill="none" stroke="#fcd34d" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 305,230 C 290,225 270,225 258,235" fill="none" stroke="#fcd34d" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 305,245 C 290,240 270,240 258,250" fill="none" stroke="#fcd34d" stroke-width="3" stroke-linecap="round"/>
+    
+    </g>
+</svg>
