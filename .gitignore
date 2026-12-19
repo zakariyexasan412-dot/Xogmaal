@@ -34,3 +34,6 @@ _UNUSED_do_not_use/
 .DS_Store
 Thumbs.db
 .vscode/
+.firebase/
+firebase-debug.log
+public/
