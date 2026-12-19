@@ -6046,6 +6046,7 @@ function formatVacationRow(row) {
 
 // 1. GET /api/academic-years - List all academic years
 app.get('/api/academic-years', authenticateToken, async (req, res) => {
+    if (!req.user) return res.status(401).json({ success: false, error: 'Authentication required' });
     try {
         const schoolId = req.user?.schoolId || req.query.schoolId || 'school_1';
         let academicYears = [];
@@ -6240,6 +6241,7 @@ app.post('/api/academic-years/:id/close', authenticateToken, async (req, res) =>
 
 // 6. GET /api/academic-vacations - List vacations
 app.get('/api/academic-vacations', authenticateToken, async (req, res) => {
+    if (!req.user) return res.status(401).json({ success: false, error: 'Authentication required' });
     try {
         const schoolId = req.user?.schoolId || req.query.schoolId || 'school_1';
         const academicYearId = req.query.academic_year_id;
@@ -6647,6 +6649,7 @@ app.post('/api/academic-years/execute-closing-promotion', authenticateToken, asy
 
 // 12. GET /api/student-promotions/history - Audit Log
 app.get('/api/student-promotions/history', authenticateToken, async (req, res) => {
+    if (!req.user) return res.status(401).json({ success: false, error: 'Authentication required' });
     try {
         const schoolId = req.user?.schoolId || req.query.schoolId || 'school_1';
         const academicYear = req.query.academic_year;
@@ -6698,6 +6701,7 @@ app.get('/api/student-promotions/history', authenticateToken, async (req, res) =
 
 // 13. GET /api/academic-calendar - Unified Calendar
 app.get('/api/academic-calendar', authenticateToken, async (req, res) => {
+    if (!req.user) return res.status(401).json({ success: false, error: 'Authentication required' });
     try {
         const schoolId = req.user?.schoolId || req.query.schoolId || 'school_1';
         const yearRows = await query(`SELECT * FROM academic_years WHERE school_id = ? AND is_current = 1 LIMIT 1`, [schoolId]);
@@ -6731,6 +6735,7 @@ app.get('/api/academic-calendar', authenticateToken, async (req, res) => {
 
 
 app.get('/api/info', authenticateToken, (req, res) => {
+    if (!req.user) return res.status(401).json({ error: 'Authentication required' });
     const networkInterfaces = os.networkInterfaces();
     const addresses = [];
     for (const interfaceName in networkInterfaces) {
