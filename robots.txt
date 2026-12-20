@@ -1,10 +1,15 @@
 User-agent: *
 Allow: /
-Allow: /portal
-Allow: /dashboard
+Allow: /index.html
 Allow: /mobile_index.html
 Allow: /mobile_portal.html
 Disallow: /api/
 Disallow: /mobile/
+Disallow: /server/
+Disallow: /data/
+Disallow: /runtime/
+Disallow: /admin/
+Disallow: /dashboard
 
+# Replace YOUR_DOMAIN with your final public URL (e.g., https://xogmaal-school-system.web.app)
 Sitemap: https://YOUR_DOMAIN/sitemap.xml

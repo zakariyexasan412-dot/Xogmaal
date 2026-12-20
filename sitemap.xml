@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Replace YOUR_DOMAIN with your final public URL (e.g., https://xogmaal-school-system.web.app) -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://YOUR_DOMAIN/</loc>
@@ -6,18 +7,13 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://YOUR_DOMAIN/portal</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://YOUR_DOMAIN/dashboard</loc>
+    <loc>https://YOUR_DOMAIN/mobile_index.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://YOUR_DOMAIN/mobile_index.html</loc>
+    <loc>https://YOUR_DOMAIN/mobile_portal.html</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
   </url>
 </urlset>
