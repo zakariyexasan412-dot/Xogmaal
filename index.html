@@ -33,6 +33,11 @@
     <link id="xg-manifest-link" rel="manifest" href="/manifest.json">
     <script>
         (function () {
+            window.__xgDeferredPrompt = null;
+            window.addEventListener('beforeinstallprompt', function (e) {
+                e.preventDefault();
+                window.__xgDeferredPrompt = e;
+            });
             var ua = navigator.userAgent || '';
             var isMob = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua) ||
                 (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
@@ -69,14 +74,14 @@
     </div>
 
     <script src="./js/usb-mode.js?v=1"></script>
-    <script src="./js/app.js?v=39"></script>
+    <script src="./js/app.js?v=40"></script>
     <script src="./js/ai_agents.js?v=1"></script>
     <script src="./js/fee_module.js?v=3"></script>
     <script src="./js/payment_module.js?v=1"></script>
     <script src="./js/payroll_module.js?v=1"></script>
     <script src="./js/sms_module.js?v=1"></script>
     <script src="./js/import-export.js?v=2"></script>
-    <script src="./js/pwa-install.js?v=5"></script>
+    <script src="./js/pwa-install.js?v=6"></script>
 
 </body>
 

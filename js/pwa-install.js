@@ -88,7 +88,7 @@
     try { localStorage.setItem(getInstalledKey(), '1'); } catch (e) {}
   }
 
-  var deferredPrompt = null;
+  var deferredPrompt = window.__xgDeferredPrompt || null;
   var promptWaiters = [];
   var bannerId = 'xogmaal-pwa-install-banner';
   var modalId = 'xogmaal-install-modal';
@@ -298,6 +298,50 @@
       'onerror="this.onerror=null;this.src=\'' + ICON_FALLBACK + '\';" ' +
       'alt="Xogmaal" style="width:' + size + 'px;height:' + size + 'px;border-radius:' + radius + 'px;background:#fff;padding:3px;object-fit:contain;flex-shrink:0;box-shadow:0 6px 16px rgba(0,0,0,0.2);">'
     );
+  }
+
+  function showDirectDownloadNotice() {
+    var oldToast = document.getElementById(toastId);
+    if (oldToast) oldToast.remove();
+
+    var t = getTexts();
+    var lang = getLang();
+    var title = lang === 'en' ? 'Downloading Xogmaal App...' : 'Xogmaal App waa soo degayaa!';
+    var desc = t.desktopDlDone;
+    var guideBtnLabel = lang === 'en' ? 'Standalone Window Guide' : 'Habka Standalone App';
+
+    var toast = document.createElement('div');
+    toast.id = toastId;
+    toast.style.cssText = [
+      'position:fixed', 'right:18px', 'bottom:18px', 'z-index:99999',
+      'background:#0f172a', 'color:#f8fafc', 'border:1px solid rgba(16,185,129,0.45)',
+      'border-radius:16px', 'padding:14px 16px', 'max-width:380px',
+      'box-shadow:0 18px 42px rgba(15,23,42,0.45)',
+      'font-family:Inter,Poppins,system-ui,sans-serif'
+    ].join(';');
+
+    toast.innerHTML =
+      '<div style="display:flex;align-items:flex-start;gap:12px;">' +
+      '  <div style="width:36px;height:36px;border-radius:10px;background:#10b981;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;flex-shrink:0;">&#10003;</div>' +
+      '  <div style="flex:1;min-width:0;">' +
+      '    <div style="font-weight:800;font-size:13.8px;color:#fff;margin-bottom:3px;">' + title + '</div>' +
+      '    <div style="font-size:12px;color:#cbd5e1;line-height:1.45;">' + desc + '</div>' +
+      '    <div style="margin-top:9px;display:flex;gap:8px;flex-wrap:wrap;">' +
+      '      <button type="button" id="xg-dl-again-btn" style="border:none;background:#5b4bff;color:#fff;font-weight:700;font-size:11.6px;padding:6px 11px;border-radius:8px;cursor:pointer;">' + t.bannerBtn + '</button>' +
+      '      <button type="button" id="xg-dl-guide-btn" style="border:1px solid rgba(255,255,255,0.22);background:transparent;color:#e2e8f0;font-weight:600;font-size:11.6px;padding:6px 10px;border-radius:8px;cursor:pointer;">' + guideBtnLabel + '</button>' +
+      '    </div>' +
+      '  </div>' +
+      '  <button type="button" id="xg-dl-toast-close" aria-label="Close" style="border:none;background:transparent;color:#94a3b8;font-size:18px;line-height:1;padding:2px;cursor:pointer;">&times;</button>' +
+      '</div>';
+
+    document.body.appendChild(toast);
+    var closeBtn = document.getElementById('xg-dl-toast-close');
+    if (closeBtn) closeBtn.onclick = function () { toast.remove(); };
+    var againBtn = document.getElementById('xg-dl-again-btn');
+    if (againBtn) againBtn.onclick = function () { triggerDesktopShortcutDownload(); };
+    var guideBtn = document.getElementById('xg-dl-guide-btn');
+    if (guideBtn) guideBtn.onclick = function () { toast.remove(); openInstallModal(); };
+    setTimeout(function () { if (toast.parentNode) toast.remove(); }, 9000);
   }
 
   function showYouInstalledNotice() {
@@ -561,15 +605,17 @@
       return true;
     }
 
-    var evt = deferredPrompt;
-    if (!evt && !isFileProtocol && !isIOS()) {
-      evt = await waitForDeferredPrompt(1200);
-    }
+    var evt = deferredPrompt || window.__xgDeferredPrompt || null;
     if (evt) {
       try {
-        evt.prompt();
+        // Must be called synchronously inside the user click gesture (no prior await)
+        var promptPromise = evt.prompt();
+        if (promptPromise && typeof promptPromise.then === 'function') {
+          await promptPromise;
+        }
         var choice = await evt.userChoice;
         deferredPrompt = null;
+        window.__xgDeferredPrompt = null;
         if (choice && choice.outcome === 'accepted') {
           markInstalled(true);
           removeBanner(false);
@@ -580,6 +626,17 @@
         return false;
       } catch (e) {
         deferredPrompt = null;
+        window.__xgDeferredPrompt = null;
+      }
+    }
+
+    // Direct automatic download on Desktop when native PWA prompt is unavailable
+    if (!isMobileDevice() && !isFileProtocol) {
+      if (triggerDesktopShortcutDownload()) {
+        removeBanner(false);
+        removeModal();
+        showDirectDownloadNotice();
+        return true;
       }
     }
 
@@ -591,6 +648,7 @@
     e.preventDefault();
     applyDeviceManifest();
     deferredPrompt = e;
+    window.__xgDeferredPrompt = e;
     resolvePromptWaiters(e);
     // Browser firing beforeinstallprompt proves the app is NOT currently installed
     if (!isStandalone()) {

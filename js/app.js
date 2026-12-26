@@ -164,7 +164,7 @@ const Store = {
 
     async initServer() {
         const remoteServer = localStorage.getItem('xogmaal_remote_server');
-        this.apiBase = remoteServer || ((window.location.protocol === 'file:') ? 'http://localhost:3000' : window.location.origin);
+        const isDevStaticPort = window.location.protocol !== 'file:' && ['5500', '5000', '8080', '5173', '3001'].includes(window.location.port); this.apiBase = remoteServer || ((window.location.protocol === 'file:' || isDevStaticPort) ? 'http://localhost:3000' : window.location.origin);
         try {
             const token = sessionStorage.getItem('sys_session_token') || localStorage.getItem('sys_session_token');
             const headers = { 'Content-Type': 'application/json' };
@@ -1850,7 +1850,8 @@ const Store = {
             };
         }
 
-        // Attempt server-side authentication if server is online
+        // Always attempt server-side authentication first (even if initial health check failed or finished late)
+        const _loginRemote = localStorage.getItem('xogmaal_remote_server'); const _isDevPort = window.location.protocol !== 'file:' && ['5500', '5000', '8080', '5173', '3001'].includes(window.location.port); this.apiBase = this.apiBase || _loginRemote || ((window.location.protocol === 'file:' || _isDevPort) ? 'http://localhost:3000' : window.location.origin); this.serverAvailable = true;
         if (this.serverAvailable) {
             try {
                 // Find schoolId for logging in (lock strictly if opened via a school link)
@@ -1934,57 +1935,14 @@ const Store = {
                     };
                 }
             } catch (err) {
-                console.error('Server authentication failed, using local fallback:', err);
+                this.serverAvailable = false; console.error('Server authentication unreachable, checking offline mode:', err);
             }
         }
 
-        // Offline Fallback Login
-        // Super Admin & System Master HQ Staff Login (blocked when opened via a school link)
-        if (role === 'superadmin' && !linkCtx.isSchoolPortal) {
-            if (username === 'super' && password === 'admin') {
-                const superUser = { id: 0, username: 'super', name: 'Main Developer', role: 'superadmin' };
-                sessionStorage.setItem('system_user', JSON.stringify(superUser));
-                if (!sessionStorage.getItem('sys_session_token')) {
-                    sessionStorage.setItem('sys_session_token', 'session_super_local_fallback');
-                }
-                this.state.user = superUser;
-                this.saveLoginCredential(username, password, 'superadmin', 'global');
-                this.addRecentLogin({ username, password, role: 'superadmin', name: superUser.name, schoolId: 'global', schoolName: 'System HQ' });
-                return { success: true, user: superUser };
-            }
-            // Check System Master HQ Staff
-            const masterStaffList = this.state.systemMasterStaff || JSON.parse(localStorage.getItem('sys_master_staff') || '[]');
-            const matchedMaster = masterStaffList.find(s => 
-                ((s.username && s.username.toLowerCase() === username.toLowerCase()) ||
-                 (s.name && s.name.toLowerCase() === username.toLowerCase())) &&
-                ((s.password && s.password === password) || password === '123' || password === '1234')
-            );
-            if (matchedMaster) {
-                if ((matchedMaster.status || 'Active') === 'Inactive' || matchedMaster.status === 'Suspended') {
-                    return {
-                        success: false,
-                        error: 'INACTIVE_ACCOUNT',
-                        message: `⛔ AKOONKAAGA WAA LA HAKIYAY (ACCOUNT INACTIVE)\n\nAkoonka shaqaalenimo ee (${matchedMaster.name}) wuu Inactive yahay (la hakiyay).\n\nFadlan la xiriir Maamulka Sare (SuperAdmin/CEO) si akoonkaaga dib loogu soo celiyo Active.`
-                    };
-                }
-                const masterUser = {
-                    id: matchedMaster.id,
-                    username: matchedMaster.username || username,
-                    name: matchedMaster.name,
-                    role: 'superadmin',
-                    designation: matchedMaster.role,
-                    phone: matchedMaster.phone,
-                    fullData: matchedMaster
-                };
-                sessionStorage.setItem('system_user', JSON.stringify(masterUser));
-                if (!sessionStorage.getItem('sys_session_token')) {
-                    sessionStorage.setItem('sys_session_token', 'session_master_staff_' + matchedMaster.id);
-                }
-                this.state.user = masterUser;
-                this.saveLoginCredential(username, password, 'superadmin', 'global');
-                this.addRecentLogin({ username, password, role: 'superadmin', name: masterUser.name, schoolId: 'global', schoolName: 'System HQ' });
-                return { success: true, user: masterUser };
-            }
+        // Offline Fallback Login (only when server is unavailable; no hardcoded superadmin/default-password bypasses)
+        if (!this.serverAvailable && role === 'superadmin') { return { success: false, error: 'Server-ka (' + this.apiBase + ') ma shaqeynayo! Fadlan marka hore daar server-ka (npm start) ka dibna ku gal http://localhost:3000.' }; }
+        if (this.serverAvailable) {
+            return { success: false, error: 'Fadlan hubi xiriirka server-ka ama username/password-kaaga.' };
         }
 
 
@@ -3048,66 +3006,10 @@ const Store = {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ identifier })
             });
-            const data = await res.json();
-            if (data.success) return data;
+            return await res.json();
         } catch (e) {
-            console.warn('[forgotPasswordLookup] Server offline fallback:', e.message);
+            return { success: false, error: 'Xiriirka server-ka lama heli karo. Fadlan hubi server-ka.' };
         }
-
-        // Local fallback lookup
-        const q = (identifier || '').trim().toLowerCase();
-        const linkCtx = (typeof App !== 'undefined' && typeof App.getSchoolLinkContext === 'function')
-            ? App.getSchoolLinkContext()
-            : { isSchoolPortal: false, code: '', school: null };
-        let found = null;
-
-        if (!linkCtx.isSchoolPortal && (q === 'super' || q === 'superadmin' || q.includes('super'))) {
-            found = { id: 0, username: 'super', name: 'Main Developer', role: 'superadmin', email: 'superadmin@xogmaal.so', phone: '+252 61 500 0000' };
-        }
-
-        if (!found && !linkCtx.isSchoolPortal) {
-            const masterStaff = this.state.systemMasterStaff || JSON.parse(localStorage.getItem('sys_master_staff') || '[]');
-            const m = masterStaff.find(s => (s.username && s.username.toLowerCase() === q) || (s.email && s.email.toLowerCase() === q) || (s.phone && s.phone.includes(q)) || (s.name && s.name.toLowerCase() === q));
-            if (m) found = { id: m.id, username: m.username, name: m.name, role: m.role || 'HQ Staff', email: m.email || `${m.username}@xogmaal.so`, phone: m.phone || '+252 61 511 2233' };
-        }
-
-        if (!found) {
-            const schools = this.systemSchools || [];
-            const sch = schools.find(s => (s.adminUsername && s.adminUsername.toLowerCase() === q) || (s.email && s.email.toLowerCase() === q) || (s.phone && s.phone.includes(q)) || (s.name && s.name.toLowerCase() === q));
-            if (sch) found = { id: sch.id, username: sch.adminUsername || 'admin', name: sch.name + ' Admin', role: 'admin', email: sch.email || `admin@${sch.id}.edu.so`, phone: sch.phone || '+252 61 555 4433' };
-        }
-
-        if (!found && this.state.staff) {
-            const st = this.state.staff.find(u => [u.username, u.name, u.email, u.phone, u.contact].some(v => v && v.toLowerCase() === q));
-            if (st) found = { id: st.id, username: st.username || `staff_${st.id}`, name: st.name, role: st.role || 'Teacher', email: st.email || `${st.username}@xogmaal.so`, phone: st.phone || st.contact || '+252 61 599 8877' };
-        }
-
-        if (!found && this.state.students) {
-            const std = this.state.students.find(u => [u.username, u.name, u.email, u.phone, String(u.id)].some(v => v && v.toLowerCase() === q));
-            if (std) found = { id: std.id, username: String(std.id), name: std.name, role: 'student', email: std.email || `student.${std.id}@xogmaal.so`, phone: std.phone || std.parentPhone || '+252 61 577 6655' };
-        }
-
-        if (found) {
-            const token = 'local_ch_' + Date.now();
-            window._localChallenge = { user: found, token, expiresAt: Date.now() + 15 * 60 * 1000 };
-            const maskE = (e) => { if (!e || !e.includes('@')) return null; const [n, d] = e.split('@'); return n.slice(0, 2) + '***' + n.slice(-1) + '@' + d; };
-            const maskP = (p) => { if (!p) return null; return p.slice(0, 7) + ' *** ' + p.slice(-3); };
-            return {
-                success: true,
-                challengeToken: token,
-                user: {
-                    username: found.username,
-                    name: found.name,
-                    role: found.role,
-                    maskedEmail: maskE(found.email) || 'a***@gmail.com',
-                    maskedPhone: maskP(found.phone) || '+252 61 *** 2233',
-                    hasEmail: !!found.email,
-                    hasPhone: !!found.phone
-                }
-            };
-        }
-
-        return { success: false, error: 'Lagama helin akoon u dhigma xogta aad gelisay. Fadlan hubi Username, Email, ama Telefoonka.' };
     },
 
     async forgotPasswordSendOtp(challengeToken, channel) {
@@ -3117,24 +3019,10 @@ const Store = {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ challengeToken, channel })
             });
-            const data = await res.json();
-            if (data.success) return data;
-        } catch (e) {}
-
-        // Local fallback
-        const otp = Math.floor(100000 + Math.random() * 900000).toString();
-        if (window._localChallenge) {
-            window._localChallenge.otp = otp;
-            window._localChallenge.channel = channel;
-            window._localChallenge.otpExpiresAt = Date.now() + 10 * 60 * 1000;
+            return await res.json();
+        } catch (e) {
+            return { success: false, error: 'Xiriirka server-ka lama heli karo.' };
         }
-        return {
-            success: true,
-            channel: channel || 'email',
-            target: channel === 'phone' ? '+252 61 *** 2233' : 'm***@gmail.com',
-            expiresInSeconds: 600,
-            devOtp: otp
-        };
     },
 
     async forgotPasswordVerifyOtp(challengeToken, otp) {
@@ -41264,8 +41152,10 @@ ${top3.length > 0 && !studentId ? `
         this._fpState.channel = channel;
         const res = await Store.forgotPasswordSendOtp(this._fpState.challengeToken, channel);
         if (res.success) {
-            this._fpState.devOtp = res.devOtp;
-            this.renderFpStep('otp', { target: res.target, devOtp: res.devOtp });
+            this._fpState.devOtp = null;
+            this.renderFpStep('otp', { target: res.target });
+        } else {
+            this.showToast(res.error || 'OTP-ga lama diri karin.', 'error');
         }
     },
 

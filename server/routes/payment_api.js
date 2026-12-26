@@ -1272,7 +1272,7 @@ router.get('/reports/outstanding', requirePerm('view_financial_reports'), async 
 // ============================================================================
 // GET /api/payment/dashboard/stats — Quick stats for dashboard cards
 // ============================================================================
-router.get('/dashboard/stats', async (req, res) => {
+router.get('/dashboard/stats', requirePerm('view_financial_reports'), async (req, res) => {
     try {
         if (!req.user) return res.status(401).json({ error: 'Unauthenticated' });
         const { query } = require('../config/db');
@@ -1331,7 +1331,7 @@ router.get('/audit-logs', async (req, res) => {
 // ============================================================================
 // NOTIFICATIONS
 // ============================================================================
-router.get('/notifications', async (req, res) => {
+router.get('/notifications', requirePerm('view_payments'), async (req, res) => {
     try {
         if (!req.user) return res.status(401).json({ error: 'Unauthenticated' });
         const { query } = require('../config/db');
@@ -1346,7 +1346,7 @@ router.get('/notifications', async (req, res) => {
 // ============================================================================
 // SCHOOL LEVEL FEE CONFIGURATIONS (Primary, Middle, High)
 // ============================================================================
-router.get('/level-configs', async (req, res) => {
+router.get('/level-configs', requirePerm('view_financial_reports'), async (req, res) => {
     try {
         if (!req.user) return res.status(401).json({ error: 'Unauthenticated' });
         const { query } = require('../config/db');
@@ -1368,7 +1368,7 @@ router.get('/level-configs', async (req, res) => {
     }
 });
 
-router.post('/level-configs', async (req, res) => {
+router.post('/level-configs', requirePerm('manage_school_finance'), async (req, res) => {
     try {
         if (!req.user) return res.status(401).json({ error: 'Unauthenticated' });
         const { query } = require('../config/db');
@@ -1399,7 +1399,7 @@ router.post('/level-configs', async (req, res) => {
 // ============================================================================
 // STUDENT DISCOUNTS & SCHOLARSHIP EXEMPTIONS
 // ============================================================================
-router.get('/discounts', async (req, res) => {
+router.get('/discounts', requirePerm('view_financial_reports'), async (req, res) => {
     try {
         if (!req.user) return res.status(401).json({ error: 'Unauthenticated' });
         const { query } = require('../config/db');
@@ -1411,7 +1411,7 @@ router.get('/discounts', async (req, res) => {
     }
 });
 
-router.post('/discounts', async (req, res) => {
+router.post('/discounts', requirePerm('manage_school_finance'), async (req, res) => {
     try {
         if (!req.user) return res.status(401).json({ error: 'Unauthenticated' });
         const { query } = require('../config/db');
@@ -1431,7 +1431,7 @@ router.post('/discounts', async (req, res) => {
     }
 });
 
-router.delete('/discounts/:id', async (req, res) => {
+router.delete('/discounts/:id', requirePerm('manage_school_finance'), async (req, res) => {
     try {
         if (!req.user) return res.status(401).json({ error: 'Unauthenticated' });
         const { query } = require('../config/db');
@@ -1446,7 +1446,7 @@ router.delete('/discounts/:id', async (req, res) => {
 // ============================================================================
 // MOBILE PAYMENT VERIFICATION WORKFLOW
 // ============================================================================
-router.post('/verify-mobile-payment', async (req, res) => {
+router.post('/verify-mobile-payment', requirePerm('create_payment'), async (req, res) => {
     try {
         if (!req.user) return res.status(401).json({ error: 'Unauthenticated' });
         const { query } = require('../config/db');
@@ -1470,7 +1470,7 @@ router.post('/verify-mobile-payment', async (req, res) => {
 // ============================================================================
 // LEVEL FEE CONFIGURATIONS (Primary, Middle, High School)
 // ============================================================================
-router.get('/level-configs', async (req, res) => {
+router.get('/level-configs', requirePerm('view_financial_reports'), async (req, res) => {
     try {
         if (!req.user) return res.status(401).json({ error: 'Unauthenticated' });
         const { query } = require('../config/db');
@@ -1488,7 +1488,7 @@ router.get('/level-configs', async (req, res) => {
     }
 });
 
-router.post('/level-configs', async (req, res) => {
+router.post('/level-configs', requirePerm('manage_school_finance'), async (req, res) => {
     try {
         if (!req.user) return res.status(401).json({ error: 'Unauthenticated' });
         const { query } = require('../config/db');
@@ -1507,7 +1507,7 @@ router.post('/level-configs', async (req, res) => {
 // ============================================================================
 // SCHOLARSHIPS & DISCOUNTS SUBSYSTEM
 // ============================================================================
-router.get('/scholarships', async (req, res) => {
+router.get('/scholarships', requirePerm('view_financial_reports'), async (req, res) => {
     try {
         if (!req.user) return res.status(401).json({ error: 'Unauthenticated' });
         const { query } = require('../config/db');
@@ -1520,7 +1520,7 @@ router.get('/scholarships', async (req, res) => {
     }
 });
 
-router.post('/scholarships', async (req, res) => {
+router.post('/scholarships', requirePerm('manage_school_finance'), async (req, res) => {
     try {
         if (!req.user) return res.status(401).json({ error: 'Unauthenticated' });
         const { query } = require('../config/db');
@@ -1556,7 +1556,7 @@ router.post('/scholarships', async (req, res) => {
     }
 });
 
-router.delete('/scholarships/:id', async (req, res) => {
+router.delete('/scholarships/:id', requirePerm('manage_school_finance'), async (req, res) => {
     try {
         if (!req.user) return res.status(401).json({ error: 'Unauthenticated' });
         const { query } = require('../config/db');
@@ -1574,7 +1574,7 @@ router.delete('/scholarships/:id', async (req, res) => {
 // ============================================================================
 // AUTOMATED BATCH MONTHLY AUTO-BILLING ENGINE
 // ============================================================================
-router.post('/invoices/auto-billing', async (req, res) => {
+router.post('/invoices/auto-billing', requirePerm('manage_school_finance'), async (req, res) => {
     try {
         if (!req.user) return res.status(401).json({ error: 'Unauthenticated' });
         const { query } = require('../config/db');
@@ -1672,7 +1672,7 @@ router.post('/invoices/auto-billing', async (req, res) => {
 // ============================================================================
 // AUTOMATED 5TH-OF-THE-MONTH OVERDUE SMS ALERTS
 // ============================================================================
-router.post('/trigger-overdue-sms', async (req, res) => {
+router.post('/trigger-overdue-sms', requirePerm('manage_school_finance'), async (req, res) => {
     try {
         if (!req.user) return res.status(401).json({ error: 'Unauthenticated' });
         const { query } = require('../config/db');
@@ -1711,7 +1711,7 @@ router.post('/trigger-overdue-sms', async (req, res) => {
 // ============================================================================
 // STUDENT LEDGER LOOKUP
 // ============================================================================
-router.get('/student-ledger/:studentId', async (req, res) => {
+router.get('/student-ledger/:studentId', requirePerm('view_payments'), async (req, res) => {
     try {
         if (!req.user) return res.status(401).json({ error: 'Unauthenticated' });
         const { query } = require('../config/db');

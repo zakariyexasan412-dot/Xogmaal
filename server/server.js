@@ -4,6 +4,7 @@ const bodyParser = require('body-parser');
 const fs = require('fs-extra');
 const path = require('path');
 const os = require('os');
+const crypto = require('crypto');
 
 // Load .env before initializing DB pool (never overwrite platform env vars)
 const envPath = path.join(__dirname, '.env');
@@ -665,9 +666,15 @@ async function saveSchoolStudentsToKV(schoolId, studentsList) {
     }
 }
 
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || '').split(',').map(x => x.trim()).filter(Boolean);
 app.use(cors({
-    origin: '*',
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    origin: function (origin, callback) {
+        if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+            return callback(null, true);
+        }
+        return callback(new Error('Not allowed by CORS'));
+    },
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Api-Key', 'x-api-key']
 }));
 app.disable('x-powered-by');
@@ -708,7 +715,7 @@ app.use((req, res, next) => {
         baseName === 'config.yml' ||
         baseName === 'cloudflared.exe' ||
         /backup.*.json$/i.test(baseName) ||
-        /.(sql|xlsx|xls|bat|cmd|sh|log|tmp|bak|md|yml|yaml)$/i.test(baseName)
+        /\.(sql|xlsx|xls|bat|cmd|sh|log|tmp|bak|md|yml|yaml)$/i.test(baseName)
     ) {
         return res.status(403).json({ error: 'Forbidden' });
     }
@@ -730,6 +737,7 @@ const {
     registerSession,
     validateSessionToken,
     revokeSessionToken,
+    revokeUserSessions,
     authenticateUser,
     changeUserPassword,
     getAllRegisteredSchoolsMerged,
@@ -784,18 +792,27 @@ const mobileApi = require('./routes/mobile_api');
 app.use('/mobile', mobileAuthMiddleware, mobileApi);
 
 // â”€â”€ Payment & Collection Module â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+const requireSuperAdmin = (req, res, next) => { if (!req.user) return res.status(401).json({ error: 'Access Denied: Authentication required' }); if (!isSuperAdminRole(req.user)) return res.status(403).json({ error: 'Access Denied: SuperAdmin only' }); next(); };
+const requireAdmin = (req, res, next) => { if (!req.user) return res.status(401).json({ error: 'Access Denied: Authentication required' }); if (!isAdminRole(req.user)) return res.status(403).json({ error: 'Access Denied: Admin access required' }); next(); };
+const requireAuthenticated = (req, res, next) => {
+    if (!req.user) {
+        return res.status(401).json({ error: 'Access Denied: Authentication required' });
+    }
+    next();
+};
+
 const paymentApi = require('./routes/payment_api');
-app.use('/api/payment', authenticateToken, paymentApi);
+app.use('/api/payment', authenticateToken, requireAuthenticated, paymentApi);
 
 // â”€â”€ Payroll & School Finance Module â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const payrollApi = require('./routes/payroll_api');
-app.use('/api/payroll', authenticateToken, payrollApi);
+app.use('/api/payroll', authenticateToken, requireAuthenticated, payrollApi);
 
 // â”€â”€ Multi-Tenant SMS Architecture Module â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const smsApi = require('./routes/sms_api');
-app.use('/api/sms', authenticateToken, smsApi);
+app.use('/api/sms', authenticateToken, requireAuthenticated, smsApi);
 
-const crypto = require('crypto');
+// crypto imported at top of file
 
 // Security trackers (sessions & crypto helpers imported from ./services/authService)
 const failedAttemptsTracker = new Map(); // username -> count
@@ -1009,20 +1026,6 @@ async function authenticateToken(req, res, next) {
     }
 
     try {
-        if (token.startsWith('session_super_') || token.startsWith('session_master_staff_')) {
-            const check = await validateSessionToken(token).catch(() => null);
-            if (check && check.valid) {
-                req.user = check.session;
-                return next();
-            }
-            if (!check || check.status === 403) {
-                const legacySess = { username: 'super', role: 'superadmin', schoolId: 'global', expiresAt: Date.now() + SESSION_EXPIRY_MS };
-                sessions.set(token, legacySess);
-                req.user = legacySess;
-                return next();
-            }
-        }
-
         const check = await validateSessionToken(token);
         if (!check.valid) {
             logActivity(req, 'Anonymous', 'None', 'API_ACCESS', 'DENIED', check.error || 'Invalid token');
@@ -1290,41 +1293,29 @@ app.post('/api/auth/forgot-password/lookup', async (req, res) => {
         const q = identifier.trim().toLowerCase();
         let matchedUser = null;
 
-        // A. Check Super Admin
+        // A. Block unauthenticated password reset for SuperAdmin & HQ Staff
         const sysSettingsLookup = parseJSON(await getKV('sys_settings'), {});
         const superAdminUser = (sysSettingsLookup.superadminUser || process.env.SUPERADMIN_USERNAME || 'super').toLowerCase();
         if (q === superAdminUser || q === 'superadmin' || q === 'superadmin@xogmaal.so' || q === 'superadmin@gmail.com') {
-            matchedUser = {
-                id: 'super-0',
-                username: sysSettingsLookup.superadminUser || 'super',
-                name: 'Main System SuperAdmin',
-                role: 'superadmin',
-                email: 'superadmin@xogmaal.so',
-                phone: '+252615000000',
-                type: 'superadmin'
-            };
+            return res.status(403).json({
+                success: false,
+                error: 'Amni ahaan, akoonka SuperAdmin dib looguma dejin karo habka Forgot Password. Fadlan ka beddel Settings-ka ama server/.env.'
+            });
         }
 
-        // B. Check Master HQ Staff in KV Store
-        if (!matchedUser) {
-            const masterStaffList = parseJSON(await getKV('sys_master_staff'), []);
-            const foundMaster = masterStaffList.find(s =>
-                (s.username && s.username.toLowerCase() === q) ||
-                (s.email && s.email.toLowerCase() === q) ||
-                (s.phone && s.phone.replace(/[^0-9]/g, '') === q.replace(/[^0-9]/g, '')) ||
-                (s.name && s.name.toLowerCase() === q)
-            );
-            if (foundMaster) {
-                matchedUser = {
-                    id: foundMaster.id,
-                    username: foundMaster.username || foundMaster.name.toLowerCase().replace(/\s+/g, ''),
-                    name: foundMaster.name,
-                    role: foundMaster.role || 'HQ Staff',
-                    email: foundMaster.email || `${foundMaster.username || 'staff'}@xogmaal.so`,
-                    phone: foundMaster.phone || '+252615112233',
-                    type: 'master_staff'
-                };
-            }
+        // B. Block Master HQ Staff from unauthenticated password reset
+        const masterStaffList = parseJSON(await getKV('sys_master_staff'), []);
+        const foundMaster = masterStaffList.find(s =>
+            (s.username && s.username.toLowerCase() === q) ||
+            (s.email && s.email.toLowerCase() === q) ||
+            (s.phone && s.phone.replace(/[^0-9]/g, '') === q.replace(/[^0-9]/g, '')) ||
+            (s.name && s.name.toLowerCase() === q)
+        );
+        if (foundMaster) {
+            return res.status(403).json({
+                success: false,
+                error: 'Amni ahaan, akoonka HQ Staff dib looguma dejin karo habka Forgot Password. Fadlan la xiriir SuperAdmin.'
+            });
         }
 
         // C. Check MySQL `users` table
@@ -1481,8 +1472,8 @@ app.post('/api/auth/forgot-password/send-otp', async (req, res) => {
         const targetAddress = selectedChannel === 'phone' ? user.phone : user.email;
         const maskedTarget = selectedChannel === 'phone' ? maskPhone(user.phone) : maskEmail(user.email);
 
-        // Generate secure 6-digit numeric OTP
-        const otp = Math.floor(100000 + Math.random() * 900000).toString();
+        // Generate cryptographically secure 6-digit numeric OTP
+        const otp = crypto.randomInt(100000, 1000000).toString();
 
         challenge.otp = otp;
         challenge.channel = selectedChannel;
@@ -1490,19 +1481,13 @@ app.post('/api/auth/forgot-password/send-otp', async (req, res) => {
         challenge.attempts = 0;
         resetChallengeStore.set(challengeToken, challenge);
 
-        const timestamp = new Date().toLocaleString();
-        const emailSubject = `🔐 Xogmaal: Lambarkaaga Xaqiijinta (OTP Code) - ${otp}`;
-        const messageBody = selectedChannel === 'phone'
-            ? `Xogmaal: Lambarkaaga xaqiijinta dib-u-dejinta password-ka waa [${otp}]. Wuxuu dhacayaa 10 daqiiqo gudahood. Ha la wadaagin cidna.`
-            : `Mudane/Marwo ${user.name},\n\nWaxaa la helay codsi dib-u-dejinta password-ka akoonkaaga (${user.username}).\n\nLambarkaaga Xaqiijinta (OTP): ${otp}\n\nWaqtiga: ${timestamp}\n\nHaddii aadan adigu codsan, fadlan si degdeg ah uga xir akoonkaaga ogeysiisyada amniga.`;
-
-        // Store notification in MySQL
+        // Record a security notice without exposing the OTP in shared broadcast notifications
         try {
             const notifId = 'NOTIF-' + Date.now();
             await query(
                 `INSERT INTO notifications (id, school_id, title, content, target_role, is_read, created_at)
-                 VALUES (?, ?, ?, ?, 'ALL', 0, NOW())`,
-                [notifId, user.schoolId || 'school_1', emailSubject, messageBody]
+                 VALUES (?, ?, ?, ?, 'ADMIN', 0, NOW())`,
+                [notifId, user.schoolId || 'school_1', '🔐 Password Reset Requested', `Codsi dib-u-dejinta password-ka ah ayaa loo diiwaangeliyey akoonka (${user.username}) iyadoo la adeegsanayo ${selectedChannel}.`]
             );
         } catch (e) {}
 
@@ -1512,8 +1497,7 @@ app.post('/api/auth/forgot-password/send-otp', async (req, res) => {
             success: true,
             channel: selectedChannel,
             target: maskedTarget,
-            expiresInSeconds: 600,
-            devOtp: otp // Included for seamless live simulator preview
+            expiresInSeconds: 600
         });
     } catch (err) {
         console.error('forgot-password/send-otp error:', err);
@@ -1589,38 +1573,34 @@ app.post('/api/auth/forgot-password/reset-password', async (req, res) => {
         }
 
         const user = foundChallenge.user;
-        const plainPass = newPassword.trim();
+        if (user.type === 'superadmin' || user.type === 'master_staff') {
+            return res.status(403).json({ success: false, error: 'Akoonkan dib looguma dejin karo halkan.' });
+        }
 
-        // 1. Update MySQL users table
+        const plainPass = newPassword.trim();
+        const hashedPass = hashPassword(plainPass);
+
+        // 1. Update MySQL users table (hashed only, clear plaintext)
         try {
-            await query(`UPDATE users SET password = ? WHERE username = ? OR id = ?`, [plainPass, user.username, user.id]);
+            await query(`UPDATE users SET password_hash = ?, password = NULL WHERE username = ? OR id = ?`, [hashedPass, user.username, user.id]);
         } catch (e) {}
 
-        // 2. Update Schools
+        // 2. Update Schools (hashed)
         try {
             const rawSchools = parseJSON(await getKV('zaakir_schools'), []);
             let schUpdated = false;
             rawSchools.forEach(s => {
                 if (s.id === user.schoolId || s.adminUsername === user.username) {
-                    s.adminPassword = plainPass;
+                    s.adminPasswordHash = hashedPass;
+                    s.adminPassword = hashedPass;
                     schUpdated = true;
                 }
             });
             if (schUpdated) await setKV('zaakir_schools', rawSchools);
         } catch (e) {}
 
-        // 3. Update Master Staff
-        try {
-            const masterStaffList = parseJSON(await getKV('sys_master_staff'), []);
-            let staffUpdated = false;
-            masterStaffList.forEach(s => {
-                if (s.id === user.id || s.username === user.username) {
-                    s.password = plainPass;
-                    staffUpdated = true;
-                }
-            });
-            if (staffUpdated) await setKV('sys_master_staff', masterStaffList);
-        } catch (e) {}
+        // 3. Revoke all active sessions for this user
+        await revokeUserSessions({ username: user.username, schoolId: user.schoolId || 'global' });
 
         // 4. Unlock account if it was locked
         const lockedAccounts = parseJSON(await getKV('sys_locked_accounts'), []);
@@ -1676,14 +1656,9 @@ app.post('/api/auth/security/report-failed-attempt', async (req, res) => {
             }
         } catch (e) {}
 
-        const isLocked = count >= 5;
-        if (isLocked) {
-            const lockedAccounts = parseJSON(await getKV('sys_locked_accounts'), []);
-            if (!lockedAccounts.includes(username)) {
-                lockedAccounts.push(username);
-                await setKV('sys_locked_accounts', lockedAccounts);
-            }
-        }
+        // Auto-locking is enforced server-side inside /api/auth/login;
+        // do not allow unauthenticated external requests to lock arbitrary accounts (DoS prevention).
+        const isLocked = false;
 
         if (count >= 3) {
             const alertEvent = {
@@ -2161,9 +2136,14 @@ app.post('/api/save-all', authenticateToken, async (req, res) => {
 
         const isEmpty = !storage || Object.keys(storage).length === 0 || (!storage['zaakir_schools'] && !storage['xogmaal_schools']);
 
-        if (!req.user && !isEmpty && !isRestore) {
+        if (!req.user && !isEmpty) {
             logActivity(req, 'Anonymous', 'None', 'BATCH_SAVE', 'DENIED', 'Attempted batch save anonymously');
             return res.status(401).json({ error: 'Access Denied: Authentication required' });
+        }
+
+        if (isRestore && (!req.user || !isAdminRole(req.user))) {
+            logActivity(req, req.user ? req.user.username : 'Anonymous', req.user ? req.user.role : 'None', 'BATCH_RESTORE', 'DENIED', 'Unauthorized restore attempt');
+            return res.status(403).json({ error: 'Access Denied: Only authorized administrators can restore data' });
         }
 
         const allKeys = Object.keys(inputStorage);
@@ -2171,7 +2151,7 @@ app.post('/api/save-all', authenticateToken, async (req, res) => {
         const skippedKeys = [];
 
         for (const key of allKeys) {
-            if (!req.user || isRestore || canUserWriteKey(req.user, key)) {
+            if ((!req.user && isEmpty) || canUserWriteKey(req.user, key)) {
                 permittedKeys.push(key);
             } else {
                 skippedKeys.push(key);
@@ -2226,7 +2206,7 @@ app.get('/schools', authenticateToken, async (req, res) => {
     }
 });
 
-app.post('/api/save-log', authenticateToken, (req, res) => {
+app.post('/api/save-log', authenticateToken, requireAuthenticated, (req, res) => {
     try {
         const { action, details, oldValue, newValue, status } = req.body;
         const username = req.user ? req.user.username : 'Anonymous';
@@ -2240,7 +2220,7 @@ app.post('/api/save-log', authenticateToken, (req, res) => {
     }
 });
 
-app.get('/api/security-alerts', authenticateToken, async (req, res) => {
+app.get('/api/security-alerts', authenticateToken, requireSuperAdmin, async (req, res) => {
     try {
         const alerts = parseJSON(await getKV('sys_security_alerts'), []);
         const locked = parseJSON(await getKV('sys_locked_accounts'), []);
@@ -2250,7 +2230,7 @@ app.get('/api/security-alerts', authenticateToken, async (req, res) => {
     }
 });
 
-app.post('/api/lock-account', authenticateToken, async (req, res) => {
+app.post('/api/lock-account', authenticateToken, requireSuperAdmin, async (req, res) => {
     try {
         const { username } = req.body;
         if (!username) return res.status(400).json({ error: 'Username required' });
@@ -2269,7 +2249,7 @@ app.post('/api/lock-account', authenticateToken, async (req, res) => {
     }
 });
 
-app.post('/api/unlock-account', authenticateToken, async (req, res) => {
+app.post('/api/unlock-account', authenticateToken, requireSuperAdmin, async (req, res) => {
     try {
         const { username } = req.body;
         if (!username) return res.status(400).json({ error: 'Username required' });
@@ -3159,10 +3139,10 @@ app.put('/api/schools/:id', authenticateToken, async (req, res) => {
 });
 
 // DELETE /api/schools/:id — Purge school and all associated tenant records in 1 MySQL Transaction
-app.delete('/api/schools/:id', authenticateToken, async (req, res) => {
+app.delete('/api/schools/:id', authenticateToken, requireAdmin, async (req, res) => {
     let conn;
     try {
-        const currentUser = req.user || { role: 'superadmin', username: 'super', schoolId: 'global' };
+        const currentUser = req.user;
         const userRole = (currentUser.role || '').toLowerCase();
         if (userRole !== 'superadmin' && userRole !== 'admin') {
             try { logActivity(req, currentUser.username || 'Anonymous', currentUser.role || 'None', 'DELETE_SCHOOL', 'DENIED', `Unauthorized delete attempt on school ${req.params.id}`); } catch(e) {}
@@ -3329,11 +3309,11 @@ app.delete('/api/schools/:id', authenticateToken, async (req, res) => {
 });
 
 // DELETE /api/classes/:name — Delete a class from MySQL database
-app.delete('/api/classes/:name', authenticateToken, async (req, res) => {
+app.delete('/api/classes/:name', authenticateToken, requireAdmin, async (req, res) => {
     try {
         const className = decodeURIComponent(req.params.name).trim();
         if (!className) return res.status(400).json({ success: false, error: 'Class name is required' });
-        const currentUser = req.user || { role: 'superadmin', username: 'super', schoolId: 'global' };
+        const currentUser = req.user;
         const schoolId = (currentUser.schoolId && currentUser.schoolId !== 'global') ? currentUser.schoolId : 'school_1';
         const isSuper = (currentUser.role || '').toLowerCase() === 'superadmin';
 
@@ -3560,7 +3540,7 @@ app.get('/api/admin/features/audit-logs', authenticateToken, async (req, res) =>
     }
 });
 
-app.post('/api/finance/verify-payment', authenticateToken, requireFeatureAccess('fees'), async (req, res) => {
+app.post('/api/finance/verify-payment', authenticateToken, requireAuthenticated, requireFeatureAccess('fees'), async (req, res) => {
     try {
         const { schoolId, studentId, studentName, amount, paymentMethod, referenceNumber, feeCategory } = req.body;
 
@@ -3624,7 +3604,7 @@ app.post('/api/finance/verify-payment', authenticateToken, requireFeatureAccess(
     }
 });
 
-app.post('/api/finance/approval-workflow', authenticateToken, requireFeatureAccess('finance'), async (req, res) => {
+app.post('/api/finance/approval-workflow', authenticateToken, requireAuthenticated, requireFeatureAccess('finance'), async (req, res) => {
     try {
         const { action, transactionId, reason } = req.body;
         let transactions = parseJSON(await getKV('zaakir_fin_transactions'), []);
@@ -3662,7 +3642,7 @@ app.post('/api/finance/approval-workflow', authenticateToken, requireFeatureAcce
     }
 });
 
-app.post('/api/finance/cash-reconciliation', authenticateToken, requireFeatureAccess('finance'), async (req, res) => {
+app.post('/api/finance/cash-reconciliation', authenticateToken, requireAuthenticated, requireFeatureAccess('finance'), async (req, res) => {
     try {
         const { schoolId, expectedAmount, actualAmount, notes } = req.body;
         let reconciliations = parseJSON(await getKV('zaakir_cash_reconciliations'), []);
@@ -3716,7 +3696,7 @@ async function saveSmsLogEntry(entry) {
 }
 
 // POST /api/sms/send â€” Log an SMS (and optionally send via gateway)
-app.post('/api/sms/send', authenticateToken, requireFeatureAccess('sms_management'), async (req, res) => {
+app.post('/api/sms/send', authenticateToken, requireAuthenticated, requireFeatureAccess('sms_management'), async (req, res) => {
     const { phone, message, type = 'custom', schoolId, schoolName } = req.body;
     if (!phone || !message) return res.status(400).json({ error: 'phone iyo message waa waajib' });
 
@@ -3737,7 +3717,7 @@ app.post('/api/sms/send', authenticateToken, requireFeatureAccess('sms_managemen
 });
 
 // GET /api/sms/logs â€” Soo celi log-yada
-app.get('/api/sms/logs', authenticateToken, requireFeatureAccess('sms_management'), async (req, res) => {
+app.get('/api/sms/logs', authenticateToken, requireAuthenticated, requireFeatureAccess('sms_management'), async (req, res) => {
     const { schoolId, type, limit = 200, search } = req.query;
     let logs = await loadSmsLog();
 
@@ -3759,7 +3739,7 @@ app.get('/api/sms/logs', authenticateToken, requireFeatureAccess('sms_management
 });
 
 // GET /api/sms/stats â€” Tirooyinka SMS
-app.get('/api/sms/stats', authenticateToken, async (req, res) => {
+app.get('/api/sms/stats', authenticateToken, requireAuthenticated, async (req, res) => {
     const logs = await loadSmsLog();
     const todayStr = new Date().toISOString().slice(0, 10);
     const schoolStats = {};
@@ -4568,7 +4548,7 @@ app.post('/api/admin/parents/create', authenticateToken, async (req, res) => {
         if (password && String(password).trim() !== '' && String(password).trim().length < 8) {
             return res.status(400).json({ error: 'Password-ka waalidku waa inuu ka koobnaadaa ugu yaraan 8 xaraf ama nambar.' });
         }
-        const pwd = (password && String(password).trim()) ? String(password).trim() : 'parent1234';
+        const pwd = (password && String(password).trim()) ? String(password).trim() : crypto.randomBytes(8).toString('base64url').slice(0, 10);
         const pwdHash = hashPassword(pwd);
 
         // Check if user already exists
@@ -4720,7 +4700,7 @@ app.post('/api/admin/parents/:id/reset-password', authenticateToken, async (req,
         }
         const parentId = req.params.id;
         const { newPassword } = req.body || {};
-        const pwd = newPassword ? newPassword : 'parent123';
+        if (newPassword !== undefined && String(newPassword).trim() !== '' && String(newPassword).trim().length < 8) { return res.status(400).json({ error: 'Password-ka cusub waa inuu ka koobnaadaa ugu yaraan 8 xaraf ama nambar.' }); } const pwd = (newPassword && String(newPassword).trim()) ? String(newPassword).trim() : crypto.randomBytes(9).toString('base64url').slice(0, 12);
         const pwdHash = hashPassword(pwd);
 
         const [p] = await query(`SELECT user_id FROM parents WHERE id = ?`, [parentId]);
@@ -5121,11 +5101,11 @@ function findDuplicateStudentRecord(existingList, candidate, excludeId = null) {
 }
 
 // 3. POST /api/students — Add new student into MySQL + persistent KV store
-app.post('/api/students', authenticateToken, requireFeatureAccess('students'), async (req, res) => {
+app.post('/api/students', authenticateToken, requireAdmin, requireFeatureAccess('students'), async (req, res) => {
     try {
         const user = req.user || {};
         const body = req.body || {};
-        const schoolId = body.schoolId || body.school_id || ((user.schoolId && user.schoolId !== 'global') ? user.schoolId : 'school_1');
+        const schoolId = isSuperAdminRole(user) ? (body.schoolId || body.school_id || 'school_1') : ((user.schoolId && user.schoolId !== 'global') ? user.schoolId : 'school_1');
 
         const studentId = body.id || body.student_id || `std_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
         const rollNo = body.roll_no || body.rollNo || studentId;
@@ -5358,7 +5338,7 @@ app.put('/api/students/:id', authenticateToken, requireFeatureAccess('students')
             return res.status(403).json({ success: false, error: 'Forbidden: Kaliya maamulka ayaa wax ka beddeli kara xogta ardayga.' });
         }
         const body = req.body || {};
-        const schoolId = body.schoolId || body.school_id || ((user.schoolId && user.schoolId !== 'global') ? user.schoolId : 'school_1');
+        const schoolId = isSuperAdminRole(user) ? (body.schoolId || body.school_id || 'school_1') : ((user.schoolId && user.schoolId !== 'global') ? user.schoolId : 'school_1');
         const isSuper = user.role === 'superadmin' ? 1 : 0;
         const identifier = req.params.id;
 
@@ -5472,7 +5452,7 @@ app.put('/api/students/:id', authenticateToken, requireFeatureAccess('students')
 });
 
 // 5. POST /api/students/auto-promote — Bulk promote passed students to the next class & next academic year
-app.post('/api/students/auto-promote', authenticateToken, requireFeatureAccess('students'), async (req, res) => {
+app.post('/api/students/auto-promote', authenticateToken, requireAdmin, requireFeatureAccess('students'), async (req, res) => {
     try {
         const user = req.user || {};
         const schoolId = user.schoolId || 'school_1';
@@ -5548,7 +5528,7 @@ app.post('/api/students/auto-promote', authenticateToken, requireFeatureAccess('
 const handleBulkDeleteStudents = async (req, res) => {
     let conn;
     try {
-        const currentUser = req.user || { username: 'admin', role: 'admin', schoolId: 'school_1' };
+        const currentUser = req.user;
         const role = String(currentUser.role || '').toLowerCase();
         const rawSchoolId = (req.body && req.body.schoolId) || currentUser.schoolId || 'school_1';
         const schoolId = (rawSchoolId && rawSchoolId !== 'global') ? String(rawSchoolId).trim() : 'school_1';
@@ -5688,8 +5668,8 @@ const handleBulkDeleteStudents = async (req, res) => {
     }
 };
 
-app.delete('/api/students/bulk-delete', authenticateToken, handleBulkDeleteStudents);
-app.post('/api/students/bulk-delete', authenticateToken, handleBulkDeleteStudents);
+app.delete('/api/students/bulk-delete', authenticateToken, requireAuthenticated, handleBulkDeleteStudents);
+app.post('/api/students/bulk-delete', authenticateToken, requireAuthenticated, handleBulkDeleteStudents);
 
 
 
@@ -5700,7 +5680,7 @@ const handleDeleteSingleStudent = async (req, res) => {
 
     let conn;
     try {
-        const currentUser = req.user || { username: 'admin', role: 'admin', schoolId: 'school_1' };
+        const currentUser = req.user;
         const role = String(currentUser.role || '').toLowerCase();
         const schoolId = (currentUser.schoolId && currentUser.schoolId !== 'global') ? currentUser.schoolId : 'school_1';
         const isSuper = (role === 'superadmin' || schoolId === 'global') ? 1 : 0;
@@ -5836,13 +5816,13 @@ const handleDeleteSingleStudent = async (req, res) => {
     }
 };
 
-app.delete('/api/students/:id', authenticateToken, handleDeleteSingleStudent);
-app.post('/api/students/:id/delete', authenticateToken, handleDeleteSingleStudent);
+app.delete('/api/students/:id', authenticateToken, requireAuthenticated, handleDeleteSingleStudent);
+app.post('/api/students/:id/delete', authenticateToken, requireAuthenticated, handleDeleteSingleStudent);
 
 
 
 // 6. PATCH /api/students/:id/status — Mute, Unmute, Suspend, Reactivate Student Status
-app.patch('/api/students/:id/status', authenticateToken, async (req, res) => {
+app.patch('/api/students/:id/status', authenticateToken, requireAdmin, async (req, res) => {
     try {
         const user = req.user || {};
         if (!isAdminRole(user)) {
@@ -5940,7 +5920,7 @@ app.patch('/api/students/:id/status', authenticateToken, async (req, res) => {
 
 // Also support PUT /api/students/:id/status
 app.put('/api/students/:id/status', (req, res, next) => {
-    req.url = req.url.replace('/status', '/status');
+    req.method = 'PATCH';
     return app._router.handle(req, res, next);
 });
 

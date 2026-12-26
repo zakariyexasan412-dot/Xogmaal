@@ -13,6 +13,11 @@
 
   <link rel="manifest" href="/manifest-mobile.json">
   <script>
+    window.__xgDeferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      window.__xgDeferredPrompt = e;
+    });
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       navigator.serviceWorker.register('/sw.js').catch(function () {});
     }
@@ -3610,6 +3615,6 @@
       }
     });
   </script>
-  <script src="/js/pwa-install.js?v=5"></script>
+  <script src="/js/pwa-install.js?v=6"></script>
 </body>
 </html>

@@ -105,7 +105,7 @@ const SmartImportExport = {
             const address     = this.resolveField(row, 'address') || '';
             const hallNo      = this.resolveField(row, 'hallNo') || '';
             const username    = this.resolveField(row, 'username') || admissionNo || ('std_' + Date.now() + i);
-            const password    = this.resolveField(row, 'password') || '123456';
+            const password    = this.resolveField(row, 'password') || Math.random().toString(36).slice(2, 10) + 'A1';
             const status      = this.resolveField(row, 'status') || 'Active';
 
             // Match existing student (prevent duplicate creation on re-import)

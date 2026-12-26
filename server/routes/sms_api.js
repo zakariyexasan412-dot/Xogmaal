@@ -81,6 +81,16 @@ async function getOrCreateSchoolCredits(query, schoolId) {
 
 // ============================================================================
 // SCHOOL ADMIN ROUTES (Isolated per school)
+function requireSmsStaff(req, res, next) {
+    const r = String(req.user?.role || '').toLowerCase();
+    if (!['superadmin', 'admin', 'schooladmin', 'accountant', 'finance', 'bursar'].includes(r)) {
+        return res.status(403).json({ error: 'Fasax ma lihid. Maamulka iyo xisaabaadka oo keliya ayaa isticmaali kara SMS-ka.' });
+    }
+    next();
+}
+router.use('/school', requireSmsStaff);
+
+//
 // ============================================================================
 
 // 1. GET /api/sms/school/dashboard — School SMS Dashboard KPIs

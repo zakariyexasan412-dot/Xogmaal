@@ -145,7 +145,9 @@ function verifyJWT(token) {
         if (parts.length !== 3) return null;
         const [header, body, signature] = parts;
         const expectedSignature = crypto.createHmac('sha256', JWT_SECRET).update(`${header}.${body}`).digest('base64url');
-        if (signature !== expectedSignature) return null;
+        const sigBuf = Buffer.from(signature, 'utf8');
+        const expBuf = Buffer.from(expectedSignature, 'utf8');
+        if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) return null;
         const payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
         if (payload.exp && Date.now() > payload.exp) return null;
         return payload;
@@ -1245,6 +1247,16 @@ async function changeUserPassword(sessionUser, { currentPassword, newPassword })
     };
 }
 
+async function revokeUserSessions(user) {
+    await ensureRevocationLoaded();
+    const rKey = userRevocationKey(user);
+    if (rKey) {
+        userRevokedBefore.set(rKey, Date.now());
+        await persistRevocations();
+    }
+    return { success: true };
+}
+
 module.exports = {
     JWT_SECRET,
     SESSION_EXPIRY_MS,
@@ -1256,6 +1268,7 @@ module.exports = {
     registerSession,
     validateSessionToken,
     revokeSessionToken,
+    revokeUserSessions,
     getKV,
     setKV,
     parseJSONSafe,

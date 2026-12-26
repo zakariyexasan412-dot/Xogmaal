@@ -1,4 +1,4 @@
-const CACHE_NAME = 'xogmaal-pwa-v24';
+const CACHE_NAME = 'xogmaal-pwa-v27';
 const ASSETS = [
     '/index.html',
     '/mobile_portal.html',

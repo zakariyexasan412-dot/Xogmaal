@@ -127,7 +127,7 @@ npm run dev
 
 You should see:
 ```
-✅ Zaakir System Server running on PORT 3000
+✅ Xogmaal System Server running on PORT 3000
    Mode: LOCAL DEVELOPMENT
 - Local: http://localhost:3000
 ```
